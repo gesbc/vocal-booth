@@ -76,13 +76,13 @@ $('r').onclick=function(){
 if(rc){rc.stop();return}
 if(!bk.src){s('Load the studio recording first.');return}
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){s('The mic is not available here. Open this page on its own, not inside another page.');return}
-navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(m){
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){
 ch=[];rc=new MediaRecorder(m);
 rc.ondataavailable=function(e){ch.push(e.data)};
 rc.onstop=function(){m.getTracks().forEach(function(t){t.stop()});bk.pause();V=new Blob(ch,{type:rc.mimeType});rc=null;$('r').textContent='2. Re-record voice';$('oa').className='';s('Preparing your voice...');
 V.arrayBuffer().then(function(a){return AC().decodeAudioData(a)}).then(function(b){VB=b;s('Voice saved. Pick a voice tweak, then tap Hear voice + studio.')}).catch(function(){s('Could not read the recording. Try again.')})};
 bk.pause();bk.currentTime=0;bk.play();rc.start();auto();$('r').textContent='Stop';$('oa').className='on';s('Recording...')
-}).catch(function(){s('The mic is blocked. Allow the mic for this page and try again.')})};
+}).catch(function(e){s('Mic problem: '+(e&&e.name)+' '+(e&&e.message?e.message.slice(0,90):'')+'. Allow the mic for this page and try again.')})};
 var pl=null;
 $('h').onclick=function(){
 if(!VB){s('Record your voice first.');return}
@@ -101,7 +101,7 @@ var NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 $('tb').onclick=function(){
 if(tOn){tOn=false;if(tS)tS.getTracks().forEach(function(t){t.stop()});$('tb').textContent='Tuner: off';$('tn').textContent='--';$('tc').textContent='';return}
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){s('The mic is not available here. Open this page on its own.');return}
-navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}}).then(function(m){
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){
 tS=m;tOn=true;$('tb').textContent='Tuner: on';var c=AC(),an=c.createAnalyser();an.fftSize=2048;c.createMediaStreamSource(m).connect(an);var buf=new Float32Array(2048);c.resume();
 (function loop(){if(!tOn)return;an.getFloatTimeDomainData(buf);var f=pitch(buf,c.sampleRate);
 if(f>0){var nn=Math.round(12*Math.log(f/440)/Math.LN2+69),cents=Math.round(1200*Math.log(f/(440*Math.pow(2,(nn-69)/12)))/Math.LN2);$('tn').textContent=NN[nn%12]+Math.floor(nn/12-1);$('tc').textContent=Math.round(f)+' Hz, '+(cents>0?'+':'')+cents+' cents '+(Math.abs(cents)<6?'(in tune)':cents>0?'(too high)':'(too low)')}
