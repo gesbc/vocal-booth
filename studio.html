@@ -186,7 +186,7 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 <div id="piano"><div id="ptitle">Piano</div><button id="prec" style="position:absolute;right:80px;top:2px;padding:2px 12px;font-size:12px;background:#e5233d;color:#fff;border-radius:999px">Record</button><button id="pclose" onclick="document.getElementById('piano').style.display='none';document.body.classList.remove('pn')">Close</button><div id="keys"></div></div>
 <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <script>
-try{if(window.self===window.top)document.documentElement.style.setProperty('background','radial-gradient(1200px 600px at 15% -10%,#1d1236 0%,transparent 60%),radial-gradient(900px 500px at 100% 0,#06242f 0%,transparent 55%),#07080c','important')}catch(e){}
+try{document.documentElement.style.setProperty('background','url(https://static.wixstatic.com/media/499069_96bc450268fa4db99cd76dcfa8ab5b80~mv2.jpg) center/cover fixed #07080c','important')}catch(e){}
 var cv=document.getElementById('stars'),sx=cv.getContext('2d');
 var myId=Math.random().toString(36).slice(2,10),viewers={};
 function hs(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
