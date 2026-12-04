@@ -43,15 +43,11 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 #ui{transform-origin:0 0}
 .trk canvas{max-width:100%}
 .rack{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.rack .mm{flex:1 1 130px;background:rgba(0,0,0,.35);border:1px solid rgba(179,136,255,.45);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
-.rack .mh{font-size:11px;letter-spacing:.15em;color:#b388ff;font-weight:700}
+.rack .mm{display:none}
 .rack label{font-size:10px;color:#cfd8e6;display:flex;flex-direction:column;gap:2px}
 .rack select{max-width:100%}
 .rack input[type=range]{width:100%;accent-color:#b388ff}
 .rack .pinfo{width:100%;font-size:12px;color:#b388ff}
-.rack .mgrid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.rack .jacks{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.rack .jk{padding:8px 12px;font-size:12px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}
 .rack .cables{width:100%;display:flex;flex-wrap:wrap;align-items:center}
 .rack .cab{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:2px solid #fff;font-size:11px;margin:2px;color:#fff}
 .rack .pbar{width:100%;display:flex;gap:8px;flex-wrap:wrap}
@@ -124,29 +120,7 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 #tracks{min-width:0;width:100%}
 @media(min-width:600px){#ui{max-width:1500px}#tracks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}#tracks .trk{grid-column:2;margin-bottom:8px}#tracks .trk.modt{grid-column:1;grid-row:1 / span 12;height:640px;max-height:85vh;overflow:auto;-webkit-overflow-scrolling:touch}#tracks .trk.modt>div:first-child{min-width:0;flex:1}#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}}
 @media(max-width:599px){#tracks{display:flex;flex-direction:column}#tracks .trk.modt{order:-1;height:460px;overflow:auto;-webkit-overflow-scrolling:touch;display:block!important}#tracks .trk.modt>div:first-child{min-width:0;flex:1}#tracks .trk.modt .strip.mini{display:none}#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}}
-#tracks .trk.modt{height:auto!important;max-height:80vh}
-#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))!important;gap:3px}
-#tracks .trk.modt .rack .pnl{padding:9px 2px 3px}
-#tracks .trk.modt .rack .ph{font-size:6px;letter-spacing:0;margin-bottom:2px;padding-bottom:1px}
-#tracks .trk.modt .rack .scr{display:none}
-#tracks .trk.modt .rack .led{width:3px;height:3px;margin-left:2px}
-#tracks .trk.modt .rack .ctl{gap:2px;margin-bottom:2px}
-#tracks .trk.modt .rack .kb{width:26px}
-#tracks .trk.modt .rack .kn{width:18px;height:18px}
-#tracks .trk.modt .rack .kn i{top:2px;width:2px;height:6px;margin-left:-1px;transform-origin:50% 7px}
-#tracks .trk.modt .rack .kv{font-size:5px}
-#tracks .trk.modt .rack .kl{font-size:4px}
-#tracks .trk.modt .rack .sw{padding:3px 2px;font-size:6px;min-width:28px}
-#tracks .trk.modt .rack .jx{gap:1px 2px;padding-top:2px}
-#tracks .trk.modt .rack .jack{width:15px;height:15px}
-#tracks .trk.modt .rack .jack .hole{width:7px;height:7px}
-#tracks .trk.modt .rack .jw .jl{font-size:4px;padding:0 1px}
-#tracks .trk.modt .rack .pinfo{font-size:8px}
-#tracks .trk.modt .rack .cab{font-size:8px;padding:2px 5px}
-#tracks .trk.modt .rack .pbar button{padding:5px 8px;font-size:10px}
-#tracks .trk.modt .box{margin-top:6px;padding:6px;border-radius:12px!important}
 #tracks .trk.modt .box canvas{max-height:90px}
-#tracks .trk.modt .box .th{gap:4px;font-size:11px}
 /* ===== TINY: every module and box is very small, viewer zooms in to patch ===== */
 #tracks .trk.modt{height:auto!important;max-height:88vh!important;overflow:auto!important}
 #tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))!important;gap:2px!important}
@@ -289,7 +263,7 @@ var xb=document.createElement('button');xb.className='sm';xb.textContent='x';xb.
 var rbt=document.createElement('button');rbt.className='trec';rbt.style.cssText='background:#e5233d;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px';rbt.dataset.i=TR.indexOf(t);rbt.onclick=function(){showPiano(t);recTrack(t)};h.appendChild(rbt);
 if(t.take){var tl=document.createElement('span');tl.style.cssText='font-size:11px;color:#9cf';tl.textContent='take '+fmt(t.take.duration);h.appendChild(tl);var eb=document.createElement('button');eb.className='sm';eb.textContent='Erase take';eb.onclick=function(){t.take=null;render()};h.appendChild(eb)}
 d.appendChild(h);t.cells=[];
-var cvs=document.createElement('canvas');cvs.width=900;cvs.height=70;cvs.style.cssText='width:100%;height:70px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.35)';t.cv=cvs;d.appendChild(cvs);
+var cvs=document.createElement('canvas');cvs.width=900;cvs.height=70;cvs.style.cssText='width:100%;height:70px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.35)';t.cv=cvs;d.appendChild(cvs);if(t.take&&t.k!=='mod')d.appendChild(fxBox(t));
 if(t.k==='mod')d.appendChild(modRack(t));
 I.lanes.forEach(function(ln,li){t.cells[li]=[]});
 var ab=document.createElement('button');ab.textContent='+ Add instrument';ab.className='sm';ab.style.cssText='margin-left:auto;padding:8px 14px;font-size:13px';ab.onclick=function(){addMenu(t)};h.appendChild(ab);
@@ -585,7 +559,20 @@ if(ph!==null){var px=Math.min(1,ph/span)*w;g.shadowColor='#fff';g.shadowBlur=8;g
 requestAnimationFrame(drawTL)}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function stopTakes(){playing.forEach(function(s){try{s.stop()}catch(e){}});playing=[]}
-function playTakes(exclude){stopTakes();var t0=ctx.currentTime+0.05;pT0=t0;TR.forEach(function(T){if(T.take&&T!==exclude&&T.pg){var s=ctx.createBufferSource();s.buffer=T.take;s.connect(T.pg);s.start(t0);playing.push(s)}});
+var FXD={p:0,b:0,a:0,w:0},FXT={},FXL=[['p','Pitch',-12,12,1],['b','Bass',-12,12,1],['a','Air',-12,12,1],['w','Verb',0,1,.1]];
+'Natural|;Warm|b4,a-2;Deep|p-4,b5;Giant|p-9,b7;Chipmunk|p9;Hall|w.4'.split(';').forEach(function(z){var q=z.split('|'),p={};q[1].split(',').forEach(function(u){if(u)p[u[0]]=+u.slice(1)});FXT[q[0]]=p});
+function fxC(P,out){var c=ctx,i0=c.createGain(),n=i0;
+function F(t,f,g){var b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.gain.value=g||0;n.connect(b);n=b}
+F('lowshelf',120,P.b);F('highshelf',9000,P.a);
+var m=c.createGain();n.connect(m);
+if(P.w){var v=c.createConvolver(),L=c.sampleRate*2|0,b=c.createBuffer(1,L,c.sampleRate),z=b.getChannelData(0),w=c.createGain();w.gain.value=P.w;for(var j=0;j<L;j++)z[j]=(Math.random()*2-1)*Math.pow(1-j/L,3);v.buffer=b;n.connect(v);v.connect(w);w.connect(m)}
+m.connect(out);return i0}
+function fxBox(t){var F=t.fx||(t.fx={on:0,n:'Natural',p:Object.assign({},FXD)}),d=document.createElement('details'),sl={},s=document.createElement('select'),k=document.createElement('input');
+d.style.cssText='font-size:8px;color:#b388ff';d.innerHTML='<summary>VOICE FX</summary>';k.type='checkbox';k.checked=!!F.on;k.onchange=function(){F.on=k.checked};
+Object.keys(FXT).forEach(function(n){s.add(new Option(n))});s.value=F.n;
+s.onchange=function(){F.n=s.value;F.p=Object.assign({},FXD,FXT[F.n]);F.on=k.checked=1;FXL.forEach(function(x){sl[x[0]].value=F.p[x[0]]||0})};d.append(k,s);
+FXL.forEach(function(x){var i=document.createElement('input');i.type='range';i.min=x[2];i.max=x[3];i.step=x[4];i.style.width='44px';i.value=F.p[x[0]]||0;i.oninput=function(){F.p[x[0]]=+i.value;F.on=k.checked=1};sl[x[0]]=i;d.append(i)});return d}
+function playTakes(exclude){stopTakes();var t0=ctx.currentTime+0.05;pT0=t0;TR.forEach(function(T){if(T.take&&T!==exclude&&T.pg){var s=ctx.createBufferSource();s.buffer=T.take;var X=T.fx;if(X&&X.on){s.playbackRate.value=Math.pow(2,(X.p.p||0)/12);s.connect(fxC(X.p,T.pg,T.take.duration))}else s.connect(T.pg);s.start(t0);playing.push(s)}});
 if(MX.take&&!MX.mr){if(!MX.pg){MX.pg=ctx.createGain();MX.pg.connect(master)}var s2=ctx.createBufferSource();s2.buffer=MX.take;s2.connect(MX.pg);s2.start(t0);playing.push(s2)}}
 function recTrack(t){if(!ctx)setupAudio();ctx.resume();
 if(tRec&&tRec.t===t){stopTrackRec();return}
@@ -709,22 +696,22 @@ document.addEventListener('touchmove',function(e){if(e.touches.length===2&&c0){e
 document.addEventListener('touchend',function(e){if(e.touches.length<2){c0=null;d0=0}if(s0&&s0.m&&!e.touches.length){var v=s0.v||0;s0=null;(function f(){PX+=v;v*=0.94;ap();if(Math.abs(v)>0.4)requestAnimationFrame(f)})()}});
 var s0=null;document.addEventListener('touchstart',function(e){s0=null;if(e.touches.length===1&&!e.target.closest('button,input,select,canvas,.kn,.jack,.wk,.bk,label,[data-j]'))s0={x:e.touches[0].clientX,y:e.touches[0].clientY,m:0}},{passive:true});
 document.addEventListener('touchmove',function(e){if(!s0||e.touches.length!==1)return;var t=e.touches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.m&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)s0.m=1;if(s0.m){e.preventDefault();PX+=s0.v=dx;s0.x=t.clientX;s0.y=t.clientY;ap()}},{passive:false})})();
-(function(){var BU='https://gesbc.github.io/vocal-booth/',VB=null,PB=null,S=null,V=null,rc=null,ch=[],g=document.getElementById('go'),ov=document.createElement('div'),M='Mic blocked here. Open the studio on its own page.';
+(function(){var BU='https://gesbc.github.io/vocal-booth/',VB=null,PB=null,S=null,V=null,rc=null,ch=[],g=document.getElementById('go'),ov=document.createElement('div'),M='Mic blocked here.';
 ov.style.cssText='position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;background:repeating-conic-gradient(#1c1c26 0 25%,#0d0d12 0 50%) 0 0/34px 34px';
 ov.innerHTML='<div style="padding:6px 22px;border:2px solid #600;border-radius:8px;color:#600;font-weight:800;letter-spacing:.3em">ON AIR</div><div style="font-size:70px">&#127908;</div><b>VOCAL BOOTH</b>';
 var oa=ov.firstChild,st=document.createElement('div');st.style.fontSize='12px';
 function bt(t,f){var b=document.createElement('button');b.textContent=t;b.onclick=f;b.style.cssText='padding:12px 22px;border-radius:999px';ov.appendChild(b);return b}
 var rb=bt('Record voice',function(){if(rc){rc.stop();return}
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent=M;return}
-navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){ch=[];rc=new MediaRecorder(s);rc.ondataavailable=function(e){ch.push(e.data)};rc.onstop=function(){s.getTracks().forEach(function(t){t.stop()});var bl=new Blob(ch,{type:rc.mimeType});rc=null;rb.textContent='Re-record voice';oa.style.color='#600';st.textContent='Preparing...';bl.arrayBuffer().then(function(a){return ctx.decodeAudioData(a)}).then(function(b){VB=b;tw()}).catch(function(){st.textContent='Voice not readable'});if(running)g.click()};if(!running)g.click();rc.start();rb.textContent='Stop';oa.style.color='#f33';st.textContent='Recording...'}).catch(function(){st.textContent=M})});
-bt('Hear voice + studio',function(){if(!V){st.textContent='Record a voice first.';return}if(running)g.click();g.click()});
+if(!running)g.click();navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){ch=[];rc=new MediaRecorder(s);rc.ondataavailable=function(e){ch.push(e.data)};rc.onstop=function(){s.getTracks().forEach(function(t){t.stop()});var bl=new Blob(ch,{type:rc.mimeType});rc=null;rb.textContent=rv.textContent='Re-record voice';st.textContent='Wait...';bl.arrayBuffer().then(function(a){return ctx.decodeAudioData(a)}).then(function(b){VB=b;tw()}).catch(function(){st.textContent='Bad file'});if(running)g.click()};rc.start();try{var an=ctx.createAnalyser(),bf=new Uint8Array(1024),lx=0,lv=vc.getContext('2d');an.fftSize=1024;ctx.createMediaStreamSource(s).connect(an);var ae=new Audio();ae.srcObject=s;ae.play();vk.style.display='block';lv.clearRect(0,0,900,70);lv.fillStyle='#ff6ec7';(function lp(){if(!rc){ae.srcObject=null;return}an.getByteTimeDomainData(bf);var m=0,q;for(q=0;q<1024;q+=4)m=Math.max(m,Math.abs(bf[q]-128)/128);if(lx%900==0)lv.clearRect(0,0,900,70);lv.fillRect(lx%900,35-m*34,1,m*68+1);lx++;requestAnimationFrame(lp)})()}catch(e){}rb.textContent=rv.textContent='Stop';st.textContent='Recording...'}).catch(function(){st.textContent=M})});
+bt('Hear voice + studio',function(){if(!V){st.textContent='Record first.';return}if(running)g.click();g.click()});
 var P=[],ps=document.createElement('select'),BS={Natural:{},Warm:{l:4,m:2,a:-2},Bright:{h:4,a:5},Deep:{p:-4,l:5},Giant:{p:-9,l:7},High:{p:3},Chipmunk:{p:9},Radio:{l:-6,m:6,d:.2},Phone:{l:-9,m:8,h:-3,a:-9},Crunch:{d:.5,m:3},Overdrive:{d:.8,h:2},Dark:{l:5,a:-8},Thin:{l:-8,h:3},Airy:{a:8,h:2}},SP={Dry:{},Room:{r:.5},Hall:{r:1.5},Cathedral:{r:3.5},Slap:{e:.12},Echo:{e:.3},Long:{e:.55},Space:{r:3,e:.4}};
 ps.style.cssText='background:#111;color:#f80;padding:10px';
 Object.keys(BS).forEach(function(b){Object.keys(SP).forEach(function(c){var o=document.createElement('option');o.value=P.length;o.textContent=b+' + '+c;ps.appendChild(o);P.push(Object.assign({p:0,l:0,m:0,h:0,a:0,d:0,r:0,e:0},BS[b],SP[c]))})});
 ps.onchange=function(){if(VB)tw()};ov.appendChild(ps);
-var vc=document.createElement('canvas'),vk=window.VK=document.createElement('div'),vh=document.createElement('div'),fb=document.createElement('button');vc.width=900;vc.height=70;vc.style.cssText='width:100%;height:70px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.35)';vk.className='trk';vk.style.cssText='border-left:4px solid #ff6ec7!important';vh.className='th';vh.innerHTML='<b style="color:#ff6ec7">Vocals</b>';fb.className='sm';fb.textContent='Full booth page';fb.onclick=function(){open(BU,'_blank')};var li=document.createElement('input'),lb=document.createElement('button');li.type='file';li.accept='audio/*';li.onchange=function(){var f=li.files[0];if(!f)return;if(!ctx)setupAudio();f.arrayBuffer().then(function(a){return ctx.decodeAudioData(a)}).then(function(b){VB=b;rb.textContent='Re-record voice';tw()}).catch(function(){st.textContent='Voice not readable'})};lb.className='sm';lb.textContent='Load voice file';lb.onclick=function(){li.click()};vh.appendChild(lb);vh.appendChild(fb);vk.appendChild(vh);vk.appendChild(vc);document.getElementById('tracks').appendChild(vk);
+var vc=document.createElement('canvas'),vk=window.VK=document.createElement('div'),vh=document.createElement('div'),fb=document.createElement('button');vc.width=900;vc.height=70;vc.style.cssText='width:100%;height:70px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.35)';vk.className='trk';vk.style.cssText='border-left:4px solid #ff6ec7!important';vh.className='th';vh.innerHTML='<b style="color:#ff6ec7">Vocals</b>';fb.className='sm';fb.textContent='Full booth page';fb.onclick=function(){open(BU,'_blank')};var li=document.createElement('input'),lb=document.createElement('button');li.type='file';li.accept='audio/*';li.onchange=function(){var f=li.files[0];if(!f)return;if(!ctx)setupAudio();f.arrayBuffer().then(function(a){return ctx.decodeAudioData(a)}).then(function(b){VB=b;rb.textContent='Re-record voice';tw()}).catch(function(){st.textContent='Bad file'})};lb.className='sm';lb.textContent='Load voice file';lb.onclick=function(){li.click()};vh.appendChild(lb);var rv=document.createElement('button');rv.className='sm';rv.textContent='Record voice';rv.onclick=function(){rb.onclick()};vh.appendChild(rv);new BroadcastChannel('fgv').onmessage=function(e){if(!ctx)setupAudio();ctx.decodeAudioData(e.data).then(function(b){VB=b;tw()})};vh.appendChild(fb);vk.appendChild(vh);vk.appendChild(vc);document.getElementById('tracks').appendChild(vk);
 function dw(b){var x=vc.getContext('2d'),d=b.getChannelData(0),s=Math.ceil(d.length/900),i,j,m;vk.style.display='block';x.clearRect(0,0,900,70);x.fillStyle='#ff6ec7';for(i=0;i<900;i++){m=0;for(j=0;j<s;j+=8)m=Math.max(m,Math.abs(d[i*s+j]||0));x.fillRect(i,35-m*34,1,m*68+1)}x.fillStyle='#fff';x.font='20px sans-serif';x.fillText('VOCALS',8,22)}
-function tw(){rn(P[ps.value]).then(function(b){var pk=0,c,d,i;for(c=0;c<b.numberOfChannels;c++){d=b.getChannelData(c);for(i=0;i<d.length;i+=8)pk=Math.max(pk,Math.abs(d[i]))}b.k=Math.min(4,.8/(pk||1));PB=b;V=1;dw(b);st.textContent='Voice ready'})}
+function tw(){rn(P[ps.value]).then(function(b){var pk=0,c,d,i;for(c=0;c<b.numberOfChannels;c++){d=b.getChannelData(c);for(i=0;i<d.length;i+=8)pk=Math.max(pk,Math.abs(d[i]))}b.k=Math.min(4,.8/(pk||1));PB=b;V=1;dw(b);st.textContent='Ready'})}
 function rn(p){var sr=VB.sampleRate,k=Math.pow(2,p.p/12),c=new OfflineAudioContext(2,Math.ceil(VB.length/k+sr*4),sr),n=c.createBufferSource(),o=n,b,i,j;n.buffer=VB;n.playbackRate.value=k;
 function f(t,fr,g){b=c.createBiquadFilter();b.type=t;b.frequency.value=fr;b.gain.value=g;o.connect(b);o=b}
 f('lowshelf',120,p.l);f('peaking',1200,p.m);f('peaking',3500,p.h);f('highshelf',9000,p.a);
@@ -735,6 +722,6 @@ if(p.r){var cv=c.createConvolver(),L=Math.ceil(sr*p.r),ib=c.createBuffer(2,L,sr)
 n.start();return c.startRendering()}
 bt('Back to studio',function(){ov.style.display='none'});ov.appendChild(st);document.body.appendChild(ov);var U=document.getElementById('ui');ov.style.transformOrigin='0 0';new MutationObserver(function(){ov.style.transform=U.style.transform}).observe(U,{attributes:true,attributeFilter:['style']});
 g.addEventListener('click',function(){if(S){try{S.stop()}catch(e){}S=null}if(PB&&ctx&&running){S=ctx.createBufferSource();S.buffer=PB;var q=ctx.createGain();q.gain.value=PB.k||1;S.connect(q);q.connect(master);S.start()}});
-var eb=document.createElement('button'),w=document.createElement('div');eb.textContent='Vocal booth';eb.style.cssText='background:rgba(0,0,0,.45);color:#f80;border:2px solid #f80;border-radius:99px;padding:12px 28px';w.style.cssText='text-align:center;margin:12px 0';w.appendChild(eb);eb.onclick=function(){ov.style.display='flex'};document.querySelector('.top').after(w)})();
+})();
 addTrack('drums',false);addTrack('piano',false);addTrack('bass',false);addTrack('pad',false);addTrack('mod',false);drawTL();
-</script></body></html>
+</script><script>if(window.top!==window){var ob=document.createElement('a');ob.href='https://gesbc.github.io/vocal-booth/studio.html';ob.target='_blank';ob.textContent='Open studio with mic';ob.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99999;background:#000;color:#f80;border:2px solid #f80;border-radius:12px;padding:10px 14px;font:700 14px sans-serif;text-decoration:none';document.body.appendChild(ob)}</script><script src="https://gesbc.github.io/vocal-booth/tape.js?v=2"></script></body></html>
