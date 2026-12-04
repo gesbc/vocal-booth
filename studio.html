@@ -11,7 +11,6 @@ button{background:#f80;color:#000;border:0;border-radius:8px;padding:10px 14px;f
 #tracks{flex:1;min-width:260px}
 .trk{margin-bottom:8px;padding:6px}
 .sm{padding:4px 8px;font-size:12px;background:#333;color:#fff}
-.pi{background:#7cf;color:#000}
 select{background:#111;color:#fff;border:1px solid #f80;border-radius:4px;font-size:12px;max-width:150px}
 #piano{position:fixed;left:0;right:0;bottom:0;height:150px;background:rgba(0,0,0,.9);z-index:5;display:none;border-top:2px solid #f80}
 #ptitle{font-size:12px;color:#f80;margin:4px 0 0 8px}
@@ -52,7 +51,7 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 .rack .cab{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:2px solid #fff;font-size:11px;margin:2px;color:#fff}
 .rack .pbar{width:100%;display:flex;gap:8px;flex-wrap:wrap}
 .rack .case{position:relative;width:100%;background:linear-gradient(180deg,#3a2616,#2a1a0e);border-radius:14px;padding:14px 22px;border-left:16px solid #6b4528;border-right:16px solid #6b4528;box-shadow:inset 0 0 0 2px #140a04,0 10px 30px rgba(0,0,0,.55)}
-.rack .case:before{display:none}.rack .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rack .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .rack .pnl{position:relative;flex:0 1 190px;min-width:160px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#2b2e35,#1a1c21);border:1px solid #4a4e57;border-radius:6px;padding:18px 8px 10px;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
 .rack .scr{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ddd,#666);box-shadow:inset 0 0 0 1px #222}
 .rack .scr.tl{left:5px;top:5px}.rack .scr.tr{right:5px;top:5px}.rack .scr.bl{left:5px;bottom:5px}.rack .scr.br{right:5px;bottom:5px}
@@ -109,14 +108,12 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 .mbar .hfd{flex:1;min-width:60px;height:18px;margin:0}
 @media(max-width:640px){.mbar{flex-wrap:wrap;border-radius:18px!important}.mbar .hmt{width:60px}}
 .strip{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 4px;border-top:3px solid var(--ac,#ff8a00)}
-.strip .sn{font-size:10px;color:#cfd8e6;text-align:center;min-height:24px}
 .strip .mt{width:10px;height:70px;background:rgba(0,0,0,.45);border-radius:5px;position:relative;overflow:hidden}
 .strip .mt i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#5cc8ff,#ff8a00,#e5233d);display:block}
 .strip .fd{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;height:110px;width:28px;margin:0}
 .strip .pan{width:60px;margin:0}
 .strip .bt{display:flex;gap:4px}
 .strip .bt button{padding:6px 10px!important;font-size:12px!important}
-#side{display:none!important}
 #tracks{min-width:0;width:100%}
 @media(min-width:600px){#ui{max-width:1500px}#tracks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}#tracks .trk{grid-column:2;margin-bottom:8px}#tracks .trk.modt{grid-column:1;grid-row:1 / span 12;height:640px;max-height:85vh;overflow:auto;-webkit-overflow-scrolling:touch}#tracks .trk.modt>div:first-child{min-width:0;flex:1}#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}}
 @media(max-width:599px){#tracks{display:flex;flex-direction:column}#tracks .trk.modt{order:-1;height:460px;overflow:auto;-webkit-overflow-scrolling:touch;display:block!important}#tracks .trk.modt>div:first-child{min-width:0;flex:1}#tracks .trk.modt .strip.mini{display:none}#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}}
@@ -173,7 +170,6 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 .rack .pnl{border-color:rgba(255,255,255,.22)!important}
 #tp,#reels,.trk canvas,#meter{background:rgba(0,0,0,.12)!important}
 #piano{background:rgba(10,12,18,.35)!important}
-.c{background:rgba(255,255,255,.1)!important}
 </style></head><body>
 <canvas id="stars"></canvas>
 <div id="ui">
@@ -618,12 +614,14 @@ function midi(x){var s=scl(),n=s.length,st=n*2,i=Math.min(st-1,Math.floor(x*st))
 function fr(m){return 440*Math.pow(2,(m-69)/12)}
 function pos(e){var r=c.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
 function stop(q){if(!osc)return;var o=osc,v=vg;v.gain.setTargetAtTime(0,ctx.currentTime,q?0.005:0.08);try{o.stop(ctx.currentTime+(q?0.05:0.4))}catch(e){}osc=null}
-function start(){if(!ctx)setupAudio();ctx.resume();stop(true);osc=ctx.createOscillator();osc.type=document.getElementById('tpw').value;fl=ctx.createBiquadFilter();fl.type='lowpass';fl.Q.value=6;vg=ctx.createGain();vg.gain.value=0;osc.connect(fl);fl.connect(vg);vg.connect(master);vg.connect(getExt('touchpad'));osc.start();vg.gain.setTargetAtTime(0.35,ctx.currentTime,0.02)}
+function tw(o,v){var n=+v.slice(1),m=new Float32Array(24);if(!n)return o.type=v;for(var k=1;k<24;k++)m[k]=Math.abs(Math.sin(k*n*1.7+n))/k;m[1]=1;o.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(24),m))}
+'Glass,Bell,Organ,Reed,Choir,Flute,Brass,Bow,Hollow,Buzz,Nasal,Warm,Harsh,Metal,Aah,Ooh,Eerie,Keys,Wire,Ghost'.split(',').forEach(function(s,i){document.getElementById('tpw').add(new Option(s,'h'+(i+1)))});
+function start(){if(!ctx)setupAudio();ctx.resume();stop(true);osc=ctx.createOscillator();tw(osc,document.getElementById('tpw').value);fl=ctx.createBiquadFilter();fl.type='lowpass';fl.Q.value=6;vg=ctx.createGain();vg.gain.value=0;osc.connect(fl);fl.connect(vg);vg.connect(master);vg.connect(getExt('touchpad'));osc.start();vg.gain.setTargetAtTime(0.35,ctx.currentTime,0.02)}
 function upd(){if(!osc)return;var t=ctx.currentTime;osc.frequency.setTargetAtTime(fr(midi(px)),t,0.02);fl.frequency.setTargetAtTime(200+Math.pow(1-py,2)*7000,t,0.03)}
 c.onpointerdown=function(e){e.preventDefault();down=true;try{c.setPointerCapture(e.pointerId)}catch(x){}var p=pos(e);px=p[0];py=p[1];start();upd()};
 c.onpointermove=function(e){if(!down)return;var p=pos(e);px=p[0];py=p[1];trail.push([px,py,1]);upd()};
 c.onpointerup=c.onpointercancel=function(){down=false;stop()};
-document.getElementById('tpw').onchange=function(){if(osc)osc.type=this.value};
+document.getElementById('tpw').onchange=function(){if(osc)tw(osc,this.value)};
 function draw(){var w=c.width,h=c.height,s=scl(),st=s.length*2;g.clearRect(0,0,w,h);
 for(var i=0;i<st;i++){g.fillStyle=(i%s.length===0)?'rgba(255,138,0,.5)':'rgba(255,255,255,.1)';g.fillRect(i/st*w,0,1.5,h)}
 trail=trail.filter(function(t){t[2]-=0.03;return t[2]>0});
@@ -678,7 +676,7 @@ function stop(){if(au){try{au.pause();au.src=''}catch(e){}au=null}if(gn){try{gn.
 function go(){stop();var u=$('rdst').value==='custom'?$('rdurl').value.trim():$('rdst').value;if(!u){$('rdms').textContent='Paste a stream link first.';return}
 var mixIt=$('rdmix').checked;if(mixIt&&!ctx)setupAudio();if(ctx)ctx.resume();
 var a=new Audio();if(mixIt)a.crossOrigin='anonymous';a.src=u;a.volume=mixIt?1:+$('rdvol').value;au=a;
-a.onerror=function(){if(au!==a)return;var L=/somafm\.com/.test(u)?['ice2','ice4','ice6','ice1'].map(function(h){return u.replace(/ice\d/,h)}):[u],i=0;(function nx(){if(i>=L.length){$('rdms').textContent='That station would not start. Try another.';stop();return}var b=new Audio();b.src=L[i++];b.volume=+$('rdvol').value;au=b;b.onerror=function(){if(au===b)nx()};b.play().then(function(){on=true;$('rdgo').textContent='Stop radio';$('rdms').textContent='Playing (not in the mix).'}).catch(function(){})})()};
+a.onerror=function(){if(au!==a)return;var L=/somafm\.com/.test(u)?['ice2','ice4','ice6','ice1'].map(function(h){return u.replace(/ice\d/,h)}):[u],i=0;(function nx(){if(i>=L.length){$('rdms').textContent='Try another station.';stop();return}var b=new Audio();b.src=L[i++];b.volume=+$('rdvol').value;au=b;b.onerror=function(){if(au===b)nx()};b.play().then(function(){on=true;$('rdgo').textContent='Stop radio';$('rdms').textContent='Playing.'}).catch(function(){})})()};
 if(mixIt){try{var s=ctx.createMediaElementSource(a);gn=ctx.createGain();gn.gain.value=+$('rdvol').value;s.connect(gn);gn.connect(master);gn.connect(getExt('radio'))}catch(e){}}
 a.play().then(function(){on=true;$('rdgo').textContent='Stop radio';$('rdms').textContent='Playing.'}).catch(function(){$('rdms').textContent='Tap Play radio again to start it.'})}
 $('rdgo').onclick=function(){if(on)stop();else go()};
