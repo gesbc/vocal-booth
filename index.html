@@ -21,6 +21,8 @@ html,body{overflow-x:auto;touch-action:pan-x pan-y}
 <div id="oa">ON AIR</div><div style="font-size:64px">&#127908;</div><h1>VOCAL BOOTH</h1>
 <iframe id="sf" src="fogystudio.html" style="position:absolute;left:-9999px;top:0;width:420px;height:340px;border:0;opacity:0;pointer-events:none" tabindex="-1"></iframe>
 <button id="r">2. Record voice</button>
+<button id="mon">Hear myself: on</button>
+<div style="color:#ff6ec7;font-weight:800;letter-spacing:.15em;font-size:13px">VOCALS</div><canvas id="lv" width="900" height="70" style="width:min(92vw,420px);height:70px;border-radius:10px;background:rgba(0,0,0,.45)"></canvas>
 <h2>VOICE TWEAKS</h2>
 <select id="ps"></select>
 <button id="rd">Random voice</button>
@@ -81,8 +83,10 @@ ch=[];rc=new MediaRecorder(m);
 rc.ondataavailable=function(e){ch.push(e.data)};
 rc.onstop=function(){m.getTracks().forEach(function(t){t.stop()});bk.pause();V=new Blob(ch,{type:rc.mimeType});rc=null;$('r').textContent='2. Re-record voice';$('oa').className='';s('Preparing your voice...');
 V.arrayBuffer().then(function(a){return AC().decodeAudioData(a)}).then(function(b){VB=b;s('Voice saved. Pick a voice tweak, then tap Hear voice + studio.')}).catch(function(){s('Could not read the recording. Try again.')})};
-bk.pause();bk.currentTime=0;bk.play();rc.start();auto();$('r').textContent='Stop';$('oa').className='on';s('Recording...')
+bk.pause();bk.currentTime=0;bk.play();rc.start();auto();
+try{var c=AC(),an=c.createAnalyser(),sr2=c.createMediaStreamSource(m),bf=new Uint8Array(1024),lx=0,lv=$('lv').getContext('2d');c.resume();an.fftSize=1024;sr2.connect(an);if(MO)sr2.connect(c.destination);lv.clearRect(0,0,900,70);lv.fillStyle='#ff6ec7';(function lp(){if(!rc){try{sr2.disconnect()}catch(e){}return}an.getByteTimeDomainData(bf);var q,mx=0;for(q=0;q<1024;q+=4)mx=Math.max(mx,Math.abs(bf[q]-128)/128);if(lx%900==0)lv.clearRect(0,0,900,70);lv.fillRect(lx%900,35-mx*34,1,mx*68+1);lx++;requestAnimationFrame(lp)})()}catch(e){}$('r').textContent='Stop';$('oa').className='on';s('Recording...')
 }).catch(function(e){s('Mic problem: '+(e&&e.name)+' '+(e&&e.message?e.message.slice(0,90):'')+'. Allow the mic for this page and try again.')})};
+var MO=true;$('mon').onclick=function(){MO=!MO;this.textContent='Hear myself: '+(MO?'on':'off')};
 var pl=null;
 $('h').onclick=function(){
 if(!VB){s('Record your voice first.');return}
