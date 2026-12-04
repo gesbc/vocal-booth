@@ -1,4 +1,3 @@
-(function(){
 var D=document,isStudio=!!D.getElementById('go'),isBooth=!!D.getElementById('r')&&!isStudio;
 if(!isStudio&&!isBooth)return;
 var box=D.createElement('div');
@@ -75,3 +74,4 @@ D.getElementById('h').addEventListener('click',function(){
 if(tp.src){tp.currentTime=0;tp.play();on(1)}},true);
 }
 })();
+
