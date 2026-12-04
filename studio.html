@@ -678,7 +678,7 @@ function stop(){if(au){try{au.pause();au.src=''}catch(e){}au=null}if(gn){try{gn.
 function go(){stop();var u=$('rdst').value==='custom'?$('rdurl').value.trim():$('rdst').value;if(!u){$('rdms').textContent='Paste a stream link first.';return}
 var mixIt=$('rdmix').checked;if(mixIt&&!ctx)setupAudio();if(ctx)ctx.resume();
 var a=new Audio();if(mixIt)a.crossOrigin='anonymous';a.src=u;a.volume=mixIt?1:+$('rdvol').value;au=a;
-a.onerror=function(){$('rdms').textContent=mixIt?'That station would not start in the mix. Untick "let it into the mix" or try another.':'That station would not start. Try another.';if(au===a)stop()};
+a.onerror=function(){if(mixIt&&au===a){var b=new Audio();b.src=u;b.volume=+$('rdvol').value;au=b;b.onerror=function(){$('rdms').textContent='That station would not start. Try another.';if(au===b)stop()};b.play().then(function(){on=true;$('rdgo').textContent='Stop radio';$('rdms').textContent='Playing (not in the mix).'}).catch(function(){})}else{$('rdms').textContent='That station would not start. Try another.';if(au===a)stop()}};
 if(mixIt){try{var s=ctx.createMediaElementSource(a);gn=ctx.createGain();gn.gain.value=+$('rdvol').value;s.connect(gn);gn.connect(master);gn.connect(getExt('radio'))}catch(e){}}
 a.play().then(function(){on=true;$('rdgo').textContent='Stop radio';$('rdms').textContent='Playing.'}).catch(function(){$('rdms').textContent='Tap Play radio again to start it.'})}
 $('rdgo').onclick=function(){if(on)stop();else go()};
