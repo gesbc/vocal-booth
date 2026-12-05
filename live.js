@@ -10,7 +10,8 @@ bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
 sy.textContent='body.fgw #ui{pointer-events:none}body.fgw #piano{pointer-events:none}';
 document.head.appendChild(sy);
-function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume()}catch(e){}}
+function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
+function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
 ['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
 bn.onclick=unlock;
 setInterval(function(){if(role==='watch'){unlock();var on=false;try{on=ctx&&ctx.state==='running'}catch(e){}
@@ -32,6 +33,22 @@ function gotVoice(m){var o;try{o=JSON.parse(m)}catch(e){return}if(vseen[o.q])ret
 try{unlock();if(!ctx||ctx.state!=='running')return;var s=atob(o.d),n=s.length,b=ctx.createBuffer(1,n,o.r),ch=b.getChannelData(0),i;
 for(i=0;i<n;i++)ch[i]=demu(s.charCodeAt(i));
 var src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);var t=ctx.currentTime;if(vnext<t+0.05||vnext>t+1.5)vnext=t+0.35;src.start(vnext);vnext+=n/o.r}catch(e){}}
+/* ---- live mix: everything the player's studio plays (every instrument, module, pad, tape, radio) goes to every watcher ---- */
+var mseq=0,mseen={},mnext=0,mixAt=0,mg0=null,mxT=0;
+function tapMaster(){if(mxT||typeof ctx==='undefined'||!ctx||typeof master==='undefined'||!master||!master.connect)return;mxT=1;
+try{var pr=ctx.createScriptProcessor(4096,2,1),f=Math.max(1,Math.round(ctx.sampleRate/22050)),sr=Math.round(ctx.sampleRate/f),acc=[],pk=0,zg=ctx.createGain();zg.gain.value=0;
+pr.onaudioprocess=function(e){if(role==='watch')return;var a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):a,i,k;
+for(i=0;i+f<=a.length;i+=f){var s=0;for(k=0;k<f;k++)s+=a[i+k]+b[i+k];s/=2*f;var m=Math.abs(s);if(m>pk)pk=m;acc.push(mu(s))}
+if(acc.length>=4400){if(pk>0.002){var u=new Uint8Array(acc),o='';for(i=0;i<u.length;i+=4096)o+=String.fromCharCode.apply(null,u.subarray(i,i+4096));pub('mix',JSON.stringify({q:++mseq,r:sr,d:btoa(o)}))}acc=[];pk=0}};
+master.connect(pr);pr.connect(zg);zg.connect(ctx.destination)}catch(e){mxT=0}}
+function gotMix(m){var o;try{o=JSON.parse(m)}catch(e){return}if(mseen[o.q])return;mseen[o.q]=1;delete mseen[o.q-60];mixAt=Date.now();
+try{unlock();if(!ctx||ctx.state!=='running')return;var s=atob(o.d),n=s.length,b=ctx.createBuffer(1,n,o.r),ch=b.getChannelData(0),i;
+for(i=0;i<n;i++)ch[i]=demu(s.charCodeAt(i));
+var src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);var t=ctx.currentTime;if(mnext<t+0.05||mnext>t+2)mnext=t+0.5;src.start(mnext);mnext+=n/o.r}catch(e){}}
+function mixGate(){try{if(typeof master==='undefined'||!master||!master.gain)return;
+if(role==='watch'&&Date.now()-mixAt<2500){if(mg0===null)mg0=master.gain.value;master.gain.value=0}
+else if(mg0!==null){master.gain.value=mg0;mg0=null}}catch(e){}}
+setInterval(function(){if(role!=='watch')tapMaster();mixGate()},400);
 function pub(t,m,r){cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
 /* ---- state ---- */
 function modOf(t){if(t.k!=='mod'||!t.mod)return null;var P=t.mod;return {n:P.n,mods:P.mods.map(function(m){return {id:m.id,p:m.p}}),cables:P.cables.map(function(c){return {f:c.f,t:c.t,c:c.c}})}}
@@ -48,11 +65,13 @@ if(t.k==='mod'&&x.mod&&t.mod){t.mod.n=x.mod.n;t.mod.cables=x.mod.cables;x.mod.mo
 if(!x.tk&&t.take)t.take=null;
 if(t.pn&&t.pn.pan)t.pn.pan.value=t.pan||0});
 if(!o.mx&&MX&&MX.take)MX.take=null;
+fixAudio();
 render();applyAll();showPn()}
 if(!!o.run!==!!running){document.getElementById('go').click()}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'You are using the studio. Everyone else watches you live.':'Watching live. Someone else is playing.';
 if(r==='watch')unlock();
+if(r==='op'){try{if(mg0!==null&&master&&master.gain){master.gain.value=mg0;mg0=null}}catch(e){}}
 if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now()}))}
 if(r==='watch'&&rawState)apply(rawState)}
 /* ---- piano and drum keys ---- */
@@ -90,10 +109,11 @@ else if(t==='key'&&role==='watch'){var k;try{k=JSON.parse(m)}catch(e){return}var
 if(typeof curPiano!=='undefined'&&curPiano!==tr&&typeof showPiano==='function'){try{showPiano(tr)}catch(e){}}
 try{kn0(tr,k.m)}catch(e){}}
 else if(t==='take'&&role==='watch')gotTake(m)
-else if(t==='voice'&&role==='watch')gotVoice(m)}
+else if(t==='voice'&&role==='watch')gotVoice(m)
+else if(t==='mix'&&role==='watch')gotMix(m)}
 ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].forEach(function(u){try{
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
-c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice')});
+c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 setTimeout(function(){if(role==='?')become('op')},3500);
 setInterval(function(){
