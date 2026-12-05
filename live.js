@@ -3,7 +3,7 @@
    Same file for the Wix embed and the GitHub page. */
 (function(){
 if(window.__fgLive)return;window.__fgLive=1;
-var BASE='fogyglow/studio/v33/',role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={};
+var BASE='fogyglow/studio/v33/',role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
 var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer';
 bn.textContent='connecting...';document.body.appendChild(bn);
@@ -71,9 +71,7 @@ if(!same){while(TR.length){var x=TR.pop();if(x.g){try{x.g.disconnect()}catch(e){
 o.tr.forEach(function(x,i){var t=TR[i];if(!t)return;var ps=t.sel;t.sel=x.sel;t.vol=x.vol;t.mut=x.mut;t.solo=x.solo;t.pan=x.pan;t.pat=x.pat;
 if(t.k==='mod'&&ps!==t.sel&&typeof newPatch==='function')t.mod=newPatch(t.sel);
 if(t.k==='mod'&&x.mod&&t.mod){t.mod.n=x.mod.n;t.mod.cables=x.mod.cables;x.mod.mods.forEach(function(m){t.mod.mods.forEach(function(q){if(q.id===m.id)q.p=Object.assign(q.p||{},m.p)})})}
-if(!x.tk&&t.take)t.take=null;
 if(t.pn&&t.pn.pan)t.pn.pan.value=t.pan||0});
-if(!o.mx&&MX&&MX.take)MX.take=null;
 for(var pk in pend){var tt=TR[pk];if(tt){tt.take=pend[pk];tt.pk=null;sent[pk]=pend[pk];delete pend[pk]}}
 fixAudio();
 render();applyAll();showPn()}
@@ -108,6 +106,7 @@ if(a.p[o.i]!=null)return;a.p[o.i]=o.d;a.c++;
 if(a.c<a.n)return;delete asm[o.id];doneTk[o.id]=1;
 try{var s=atob(a.p.join('')),u=new Uint8Array(s.length);for(var j=0;j<s.length;j++)u[j]=s.charCodeAt(j);
 if(!ctx)setupAudio();
+if(a.ti==='r'){var bu=URL.createObjectURL(new Blob([u],{type:'audio/wav'})),p2=document.getElementById('play'),d2=document.getElementById('dl');lastRec=bu;p2.src=bu;p2.style.display='block';d2.href=bu;d2.download='fogyglow-take.wav';d2.style.display='inline';return}
 ctx.decodeAudioData(u.buffer).then(function(b){
 if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')renderMixer()}
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
@@ -134,6 +133,7 @@ setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},2000);
+setInterval(function(){try{var pl=document.getElementById('play');if(role==='op'&&pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;if(!ctx)setupAudio();fetch(pl.src).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){sendTake('r',b)}).catch(function(e){lastErr='rec '+e.message})}}catch(e){}},1500);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
 if(MX&&MX.take&&MX.take!==sentMX){sentMX=MX.take;sendTake('m',MX.take)}
