@@ -74,7 +74,9 @@ if(t.k==='mod'&&x.mod&&t.mod){t.mod.n=x.mod.n;t.mod.cables=x.mod.cables;x.mod.mo
 if(t.pn&&t.pn.pan)t.pn.pan.value=t.pan||0});
 for(var pk in pend){var tt=TR[pk];if(tt){tt.take=pend[pk];tt.pk=null;sent[pk]=pend[pk];delete pend[pk]}}
 fixAudio();
-render();applyAll();showPn()}
+var vkb=null;try{[].forEach.call(document.querySelectorAll('#tracks .trk'),function(e){var b=e.querySelector('.th b');if(b&&b.textContent==='Vocals')vkb=e})}catch(e){}
+render();applyAll();showPn();
+try{var tk0=document.getElementById('tracks');if(vkb&&tk0&&vkb.parentNode!==tk0)tk0.appendChild(vkb);if(vkb&&tk0&&tk0.firstChild!==vkb)tk0.insertBefore(vkb,tk0.firstChild)}catch(e){}}
 if(!!o.run!==!!running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
@@ -106,7 +108,7 @@ if(a.p[o.i]!=null)return;a.p[o.i]=o.d;a.c++;
 if(a.c<a.n)return;delete asm[o.id];doneTk[o.id]=1;
 try{var s=atob(a.p.join('')),u=new Uint8Array(s.length);for(var j=0;j<s.length;j++)u[j]=s.charCodeAt(j);
 if(!ctx)setupAudio();
-if(a.ti==='r'){var bu=URL.createObjectURL(new Blob([u],{type:'audio/wav'})),p2=document.getElementById('play'),d2=document.getElementById('dl');lastRec=bu;p2.src=bu;p2.style.display='block';d2.href=bu;d2.download='fogyglow-take.wav';d2.style.display='inline';return}
+if(a.ti==='r'){var bu=URL.createObjectURL(new Blob([u],{type:'audio/wav'})),p2=document.getElementById('play'),d2=document.getElementById('dl');lastRec=bu;p2.src=bu;p2.style.display='block';d2.href=bu;d2.download='fogyglow-take.wav';d2.style.display='inline';ctx.decodeAudioData(u.buffer).then(function(b){showVox(bu,b)}).catch(function(){showVox(bu,null)});return}
 ctx.decodeAudioData(u.buffer).then(function(b){
 if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')renderMixer()}
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
@@ -133,9 +135,25 @@ setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},2000);
-setInterval(function(){try{var pl=document.getElementById('play');if(role==='op'&&pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;if(!ctx)setupAudio();fetch(pl.src).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){sendTake('r',b)}).catch(function(e){lastErr='rec '+e.message})}}catch(e){}},1500);
+setInterval(function(){try{var pl=document.getElementById('play');if(role==='op'&&pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;if(!ctx)setupAudio();fetch(pl.src).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){showVox(lastRec,b);sendTake('r',b)}).catch(function(e){lastErr='rec '+e.message})}}catch(e){}},1500);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
 if(MX&&MX.take&&MX.take!==sentMX){sentMX=MX.take;sendTake('m',MX.take)}
 var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.now();pub('state',s,true)}},700);
+/* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
+var vUrl='',vBuf=null;
+function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
+if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" controls style="width:100%;margin-top:6px"></audio>'}
+if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
+function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
+function paintVox(){try{var v=vbox();if(!v||!vUrl)return;var a=v.querySelector('audio');
+if(a.getAttribute('data-u')!==vUrl){a.setAttribute('data-u',vUrl);a.src=vUrl}
+if(v.getAttribute('data-d')===vUrl+(vBuf?'1':'0'))return;v.setAttribute('data-d',vUrl+(vBuf?'1':'0'));
+var cv=v.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+if(vBuf){var d=vBuf.getChannelData(0),st=Math.max(1,Math.floor(d.length/cv.width)),x,i,m;g.fillStyle='#ff6ec7';
+for(x=0;x<cv.width;x++){m=0;for(i=0;i<st;i+=Math.max(1,st>>4)){var q=Math.abs(d[x*st+i]||0);if(q>m)m=q}var h=Math.max(1,m*cv.height*.95);g.fillRect(x,(cv.height-h)/2,1,h)}
+document.getElementById('fgvs').textContent='vocal take '+vBuf.duration.toFixed(1)+' s'}
+else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
+setInterval(paintVox,1000);
 })();
