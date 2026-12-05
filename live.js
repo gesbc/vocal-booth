@@ -14,12 +14,14 @@ function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mk
 function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
 ['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
 bn.onclick=unlock;
-var stAt=0,mxSent=0;
+var stAt=0,mxSent=0,lastErr='';
+window.addEventListener('error',function(e){lastErr=String(e.message||'error').slice(0,60)+' '+String(e.filename||'').split('/').pop()+':'+e.lineno});
 function ago(t){return t?Math.round((Date.now()-t)/1000)+'s':'never'}
 setInterval(function(){var on=false,lk=0;try{on=ctx&&ctx.state==='running'}catch(e){}cs.forEach(function(c){if(c.connected)lk++});
 if(role==='watch'){unlock();bn.textContent='WATCHING | link '+lk+'/2 | state '+ago(stAt)+' | mix '+ago(mixAt)+' | sound '+(on?'on':'touch screen once')}
 else if(role==='op'){bn.textContent='PLAYING | link '+lk+'/2 | mix tap '+(mxT?'on':'off')+' | sound '+(on?'on':'off')}
-else bn.textContent='connecting... link '+lk+'/2'},1000);
+else bn.textContent='connecting... link '+lk+'/2';
+if(lastErr)bn.textContent+=' | ERR '+lastErr},1000);
 /* ---- live voice: the player's mic goes to every watcher ---- */
 var vseq=0,vseen={},vnext=0;
 function mu(x){var s=x<0?128:0;x=Math.abs(x);if(x>1)x=1;return s|Math.round(Math.log(1+255*x)/Math.log(256)*127)}
@@ -56,7 +58,7 @@ setInterval(function(){if(role!=='watch')tapMaster();mixGate()},400);
 function pub(t,m,r){cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
 /* ---- state ---- */
 function modOf(t){if(t.k!=='mod'||!t.mod)return null;var P=t.mod;return {n:P.n,mods:P.mods.map(function(m){return {id:m.id,p:m.p}}),cables:P.cables.map(function(c){return {f:c.f,t:c.t,c:c.c}})}}
-function snap(){try{return JSON.stringify({run:!!running,tr:TR.map(function(t){return {k:t.k,sel:t.sel,vol:t.vol,mut:t.mut,solo:t.solo||0,pan:t.pan||0,pat:t.pat,tk:t.take?1:0,mod:modOf(t)}}),mx:MX&&MX.take?1:0})}catch(e){return lastPub}}
+function snap(){try{return JSON.stringify({run:!!running,tr:TR.map(function(t){return {k:t.k,sel:t.sel,vol:t.vol,mut:t.mut,solo:t.solo||0,pan:t.pan||0,pat:t.pat,tk:t.take?1:0,mod:modOf(t)}}),mx:MX&&MX.take?1:0})}catch(e){lastErr='snap '+e.message;return lastPub}}
 function showPn(){if(lastKeyTi!=null&&TR[lastKeyTi]&&typeof showPiano==='function'){try{showPiano(TR[lastKeyTi])}catch(e){}}}
 function apply(s){var o;try{o=JSON.parse(s)}catch(e){return}
 var trs=JSON.stringify(o.tr);
