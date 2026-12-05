@@ -14,8 +14,12 @@ function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mk
 function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
 ['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
 bn.onclick=unlock;
-setInterval(function(){if(role==='watch'){unlock();var on=false;try{on=ctx&&ctx.state==='running'}catch(e){}
-bn.textContent=on?'Watching live. You hear everything.':'Watching live. Touch the screen once for sound.'}},1000);
+var stAt=0,mxSent=0;
+function ago(t){return t?Math.round((Date.now()-t)/1000)+'s':'never'}
+setInterval(function(){var on=false,lk=0;try{on=ctx&&ctx.state==='running'}catch(e){}cs.forEach(function(c){if(c.connected)lk++});
+if(role==='watch'){unlock();bn.textContent='WATCHING | link '+lk+'/2 | state '+ago(stAt)+' | mix '+ago(mixAt)+' | sound '+(on?'on':'touch screen once')}
+else if(role==='op'){bn.textContent='PLAYING | link '+lk+'/2 | mix tap '+(mxT?'on':'off')+' | sound '+(on?'on':'off')}
+else bn.textContent='connecting... link '+lk+'/2'},1000);
 /* ---- live voice: the player's mic goes to every watcher ---- */
 var vseq=0,vseen={},vnext=0;
 function mu(x){var s=x<0?128:0;x=Math.abs(x);if(x>1)x=1;return s|Math.round(Math.log(1+255*x)/Math.log(256)*127)}
@@ -69,7 +73,7 @@ fixAudio();
 render();applyAll();showPn()}
 if(!!o.run!==!!running){document.getElementById('go').click()}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
-bn.textContent=r==='op'?'You are using the studio. Everyone else watches you live.':'Watching live. Someone else is playing.';
+bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
 if(r==='op'){try{if(mg0!==null&&master&&master.gain){master.gain.value=mg0;mg0=null}}catch(e){}}
 if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now()}))}
@@ -104,7 +108,7 @@ function onMsg(t,m){
 if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;
 if(role==='op'){if(o.id<myId){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
-else if(t==='state'){rawState=m;if(role==='watch')apply(m)}
+else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
 else if(t==='key'&&role==='watch'){var k;try{k=JSON.parse(m)}catch(e){return}var tr=TR[k.i];if(!tr)return;lastKeyTi=k.i;
 if(typeof curPiano!=='undefined'&&curPiano!==tr&&typeof showPiano==='function'){try{showPiano(tr)}catch(e){}}
 try{kn0(tr,k.m)}catch(e){}}
