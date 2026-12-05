@@ -8,8 +8,9 @@ var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer';
 bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
-sy.textContent='body.fgw #ui{pointer-events:none}body.fgw #piano{pointer-events:none}';
+sy.textContent='body.fgw #ui{pointer-events:none}body.fgw #piano{pointer-events:none}body.fgw #go{pointer-events:auto}';
 document.head.appendChild(sy);
+document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault();pub('cmd','go')}},true);
 function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
 function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
 ['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
@@ -74,7 +75,7 @@ if(t.pn&&t.pn.pan)t.pn.pan.value=t.pan||0});
 if(!o.mx&&MX&&MX.take)MX.take=null;
 fixAudio();
 render();applyAll();showPn()}
-if(!!o.run!==!!running){document.getElementById('go').click()}}
+if(!!o.run!==!!running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
@@ -117,10 +118,11 @@ if(typeof curPiano!=='undefined'&&curPiano!==tr&&typeof showPiano==='function'){
 try{kn0(tr,k.m)}catch(e){}}
 else if(t==='take'&&role==='watch')gotTake(m)
 else if(t==='voice'&&role==='watch')gotVoice(m)
+else if(t==='cmd'&&role==='op'){window.__fgA=1;try{document.getElementById('go').click()}catch(e){}window.__fgA=0}
 else if(t==='mix'&&role==='watch')gotMix(m)}
 ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].forEach(function(u){try{
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
-c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix')});
+c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 setTimeout(function(){if(role==='?')become('op')},3500);
 setInterval(function(){
