@@ -10,7 +10,28 @@ bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
 sy.textContent='body.fgw #ui{pointer-events:none}body.fgw #piano{pointer-events:none}';
 document.head.appendChild(sy);
-bn.onclick=function(){if(role==='watch'){try{if(!ctx)setupAudio();ctx.resume()}catch(e){}}};
+function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume()}catch(e){}}
+['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
+bn.onclick=unlock;
+setInterval(function(){if(role==='watch'){unlock();var on=false;try{on=ctx&&ctx.state==='running'}catch(e){}
+bn.textContent=on?'Watching live. You hear everything.':'Watching live. Touch the screen once for sound.'}},1000);
+/* ---- live voice: the player's mic goes to every watcher ---- */
+var vseq=0,vseen={},vnext=0;
+function mu(x){var s=x<0?128:0;x=Math.abs(x);if(x>1)x=1;return s|Math.round(Math.log(1+255*x)/Math.log(256)*127)}
+function demu(b){var s=b&128?-1:1,y=(b&127)/127;return s*(Math.pow(256,y)-1)/255}
+function tapMic(st){try{if(st.__fgTap)return;st.__fgTap=1;
+var AC=window.AudioContext||window.webkitAudioContext,vc=new AC(),src=vc.createMediaStreamSource(st),pr=vc.createScriptProcessor(4096,1,1),f=Math.max(1,Math.round(vc.sampleRate/11025)),sr=Math.round(vc.sampleRate/f),acc=[],zg=vc.createGain();zg.gain.value=0;
+pr.onaudioprocess=function(e){if(!st.active){try{pr.disconnect();src.disconnect();vc.close()}catch(x){}return}
+if(role==='watch')return;var d=e.inputBuffer.getChannelData(0),i,k;
+for(i=0;i+f<=d.length;i+=f){var s=0;for(k=0;k<f;k++)s+=d[i+k];acc.push(mu(s/f))}
+if(acc.length>=2200){var u=new Uint8Array(acc);acc=[];var o='';for(i=0;i<u.length;i+=4096)o+=String.fromCharCode.apply(null,u.subarray(i,i+4096));pub('voice',JSON.stringify({q:++vseq,r:sr,d:btoa(o)}))}};
+src.connect(pr);pr.connect(zg);zg.connect(vc.destination);if(vc.state!=='running')vc.resume()}catch(e){}}
+var md=navigator.mediaDevices;
+if(md&&md.getUserMedia){var g0=md.getUserMedia.bind(md);md.getUserMedia=function(c){return g0(c).then(function(s){if(c&&c.audio&&role!=='watch')tapMic(s);return s})}}
+function gotVoice(m){var o;try{o=JSON.parse(m)}catch(e){return}if(vseen[o.q])return;vseen[o.q]=1;delete vseen[o.q-60];
+try{unlock();if(!ctx||ctx.state!=='running')return;var s=atob(o.d),n=s.length,b=ctx.createBuffer(1,n,o.r),ch=b.getChannelData(0),i;
+for(i=0;i<n;i++)ch[i]=demu(s.charCodeAt(i));
+var src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);var t=ctx.currentTime;if(vnext<t+0.05||vnext>t+1.5)vnext=t+0.35;src.start(vnext);vnext+=n/o.r}catch(e){}}
 function pub(t,m,r){cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
 /* ---- state ---- */
 function modOf(t){if(t.k!=='mod'||!t.mod)return null;var P=t.mod;return {n:P.n,mods:P.mods.map(function(m){return {id:m.id,p:m.p}}),cables:P.cables.map(function(c){return {f:c.f,t:c.t,c:c.c}})}}
@@ -30,7 +51,8 @@ if(!o.mx&&MX&&MX.take)MX.take=null;
 render();applyAll();showPn()}
 if(!!o.run!==!!running){document.getElementById('go').click()}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
-bn.textContent=r==='op'?'You are using the studio. Everyone else watches you live.':'Watching live. Someone else is playing. Tap here for sound.';
+bn.textContent=r==='op'?'You are using the studio. Everyone else watches you live.':'Watching live. Someone else is playing.';
+if(r==='watch')unlock();
 if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now()}))}
 if(r==='watch'&&rawState)apply(rawState)}
 /* ---- piano and drum keys ---- */
@@ -67,10 +89,11 @@ else if(t==='state'){rawState=m;if(role==='watch')apply(m)}
 else if(t==='key'&&role==='watch'){var k;try{k=JSON.parse(m)}catch(e){return}var tr=TR[k.i];if(!tr)return;lastKeyTi=k.i;
 if(typeof curPiano!=='undefined'&&curPiano!==tr&&typeof showPiano==='function'){try{showPiano(tr)}catch(e){}}
 try{kn0(tr,k.m)}catch(e){}}
-else if(t==='take'&&role==='watch')gotTake(m)}
+else if(t==='take'&&role==='watch')gotTake(m)
+else if(t==='voice'&&role==='watch')gotVoice(m)}
 ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].forEach(function(u){try{
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
-c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take')});
+c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 setTimeout(function(){if(role==='?')become('op')},3500);
 setInterval(function(){
