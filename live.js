@@ -124,9 +124,10 @@ else if(t==='mix'&&role==='watch')gotMix(m)}
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
 c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
-setTimeout(function(){if(role==='?')become('op')},3500);
+function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
+setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
 setInterval(function(){
-if(role==='watch'&&Date.now()-opSeen>7000)become('op');
+if(role==='watch'&&Date.now()-opSeen>7000){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now()}))},2000);
 setInterval(function(){if(role!=='op')return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
