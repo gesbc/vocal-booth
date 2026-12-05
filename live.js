@@ -8,7 +8,7 @@ var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer';
 bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
-sy.textContent='body.fgw #go{pointer-events:auto}';
+sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
 document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){myAct=Date.now();become('op')}},true);
 document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault();pub('cmd','go')}},true);
