@@ -170,5 +170,7 @@ function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
 setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
-setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'&&b.style.display==='none')b.style.display=''})}catch(e){}},700);
+setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks .trk'),function(bx){var hb=bx.querySelector('.th b');if(!hb||hb.textContent!=='Vocals')return;var th=bx.querySelector('.th'),has=false;
+[].forEach.call(th.querySelectorAll('button'),function(b){var t=b.textContent;if(t==='Full booth page')b.style.display='none';else if(t==='Record voice'||t==='Record'||t==='Stop'){has=true;b.style.display=''}});
+if(!has){var nb=document.createElement('button');nb.className='sm';nb.textContent='Record';nb.onclick=function(){var r=document.getElementById('rec');if(r)r.click()};th.appendChild(nb)}})}catch(e){}},700);
 })();
