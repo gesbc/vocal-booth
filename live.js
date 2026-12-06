@@ -165,7 +165,7 @@ var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
 c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'pos');c.subscribe(BASE+'tk/#')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
-setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(rawState&&Date.now()-opT>T2){window.__fgIdle=1;newSession();become('watch')}else{adopt();become('op')}}},3500);
+setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(rawState&&Date.now()-opT>T2){newSession();become('op')}else{adopt();become('op')}}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000&&!window.__fgIdle){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)},2000);
