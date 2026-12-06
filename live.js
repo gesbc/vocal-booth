@@ -156,7 +156,10 @@ for(x=0;x<cv.width;x++){m=0;for(i=0;i<st;i+=Math.max(1,st>>4)){var q=Math.abs(d[
 document.getElementById('fgvs').textContent='vocal take '+vBuf.duration.toFixed(1)+' s'}
 else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
 setInterval(paintVox,1000);
-var wasRun=false;
-setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;var a=document.getElementById('fgva');if(a&&a.src){if(r){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}else a.pause()}}}catch(e){}},150);
+var wasRun=false,vSrc=null;
+function vocalStop(){try{if(vSrc){vSrc.stop();vSrc=null}var a=document.getElementById('fgva');if(a)a.pause()}catch(e){}}
+function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(ctx.destination);vSrc.start(0);return}
+var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){}}
+setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
 setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'||b.textContent==='Mic: off')b.style.display='none'})}catch(e){}},700);
 })();
