@@ -3,6 +3,10 @@
    Same file for the Wix embed and the GitHub page. */
 (function(){
 if(window.__fgLive)return;window.__fgLive=1;
+/* v42: the player is the DEVICE, not the page. Every page on this device shares one id, so going to another page keeps the board. */
+var pageId=Math.random().toString(36).slice(2,8),sameDev=0;
+try{var sd=localStorage.getItem('fgDev');if(!sd){sd=myId;localStorage.setItem('fgDev',sd)}myId=sd}catch(e){}
+function recentOp(){try{return Date.now()-(+localStorage.getItem('fgOpT')||0)<300000}catch(e){return false}}
 var BASE='fogyglow/studio/v33/',posT0=0,lastOpA=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
 var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer;display:none!important';
@@ -29,12 +33,14 @@ ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;disp
 var sk=document.createElement('style');sk.textContent='@keyframes fgsh{0%{transform:translate(0,0) rotate(0)}10%{transform:translate(-1.4vmin,.8vmin) rotate(-1.6deg)}20%{transform:translate(1.2vmin,-1vmin) rotate(1.4deg)}30%{transform:translate(-.8vmin,-1.2vmin) rotate(-.8deg)}40%{transform:translate(1.6vmin,.6vmin) rotate(1.8deg)}50%{transform:translate(-1.2vmin,1vmin) rotate(-1.4deg)}60%{transform:translate(.8vmin,-.6vmin) rotate(1deg)}70%{transform:translate(-1.6vmin,-.4vmin) rotate(-1.8deg)}80%{transform:translate(1vmin,1.2vmin) rotate(.8deg)}90%{transform:translate(-.6vmin,-1vmin) rotate(-1deg)}100%{transform:translate(0,0) rotate(0)}}';document.head.appendChild(sk);
 ov.innerHTML='<div id="fgcd" style="position:absolute;left:0;right:0;top:50%;margin-top:-28vmin;font-size:56vmin;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;filter:blur(.25vmin) contrast(1.4);text-shadow:.5vmin .3vmin 0 rgba(0,0,0,.55),-.4vmin -.3vmin 0 rgba(255,255,255,.35),0 0 1.4vmin rgba(255,255,255,.55);-webkit-text-stroke:.35vmin rgba(0,0,0,.6);animation:fgsh .22s linear infinite">10</div>';
 document.body.appendChild(ov);
-function bye(){try{ov.style.display='none';newSession();pub('cmd','bye');window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
+function bye(){try{try{localStorage.removeItem('fgOpT')}catch(x){}ov.style.display='none';newSession();pub('cmd','bye');window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
 
 setInterval(function(){try{if(role!=='op'){lastTouch=0;ov.style.display='none';return}
-if(!lastTouch)lastTouch=Date.now();var idle=Date.now()-lastTouch;
+if(!lastTouch)lastTouch=Date.now();try{var rbs=document.querySelectorAll('#tracks .trk .th button'),rnow=false;for(var ri=0;ri<rbs.length;ri++){if(/^Stop/.test(rbs[ri].textContent)){rnow=true;break}}if(rnow)lastTouch=Date.now()}catch(x){}var idle=Date.now()-lastTouch;
 if(idle>=T2){bye();return}
 if(idle>=T1){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math.max(0,Math.ceil((T2-idle)/1000))}else ov.style.display='none'}catch(e){}},300);
+function backHere(){try{if(document.visibilityState==='hidden')return;if(role==='watch'&&Date.now()-sameDev<6000){adopt();myAct=Date.now();lastTouch=Date.now();become('op')}}catch(x){}}
+document.addEventListener('visibilitychange',backHere);window.addEventListener('focus',backHere);window.addEventListener('pageshow',backHere);
 function actNow(){if(role==='op'){myAct=lastTouch=Date.now()}}
 document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(Date.now()-opSeen>10000){window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')}}else if(role==='op'){if(ov.style.display==='block'&&ov.contains(e.target)&&e.target.id==='fgbye')return;myAct=lastTouch=Date.now()}},true);
 ['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
@@ -87,7 +93,7 @@ function mixGate(){try{if(typeof master==='undefined'||!master||!master.gain)ret
 if(role==='watch'){if(mg0===null)mg0=master.gain.value;master.gain.value=0}
 else if(mg0!==null){master.gain.value=mg0;mg0=null}}catch(e){}}
 setInterval(function(){if(role!=='watch')tapMaster();mixGate()},400);
-function pub(t,m,r){cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
+function pub(t,m,r){if(t==='op'){try{var oo=JSON.parse(m);oo.p=pageId;m=JSON.stringify(oo);localStorage.setItem('fgOpT',Date.now())}catch(e){}}cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
 /* ---- state ---- */
 function modOf(t){if(t.k!=='mod'||!t.mod)return null;var P=t.mod;return {n:P.n,mods:P.mods.map(function(m){return {id:m.id,p:m.p}}),cables:P.cables.map(function(c){return {f:c.f,t:c.t,c:c.c}})}}
 function snap(){try{return JSON.stringify({run:!!running,tr:TR.map(function(t){return {k:t.k,sel:t.sel,vol:t.vol,mut:t.mut,solo:t.solo||0,pan:t.pan||0,pat:t.pat,tk:t.take?1:0,mod:modOf(t)}}),mx:MX&&MX.take?1:0})}catch(e){lastErr='snap '+e.message;return lastPub}}
@@ -143,7 +149,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
 if(role==='op'){if((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId)){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
@@ -165,7 +171,7 @@ var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
 c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'pos');c.subscribe(BASE+'tk/#')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
-setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(rawState&&Date.now()-opT>T2){newSession();become('op')}else{adopt();become('op')}}},3500);
+setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(recentOp()){adopt();become('op')}else if(rawState&&Date.now()-opT>T2){newSession();become('op')}else{adopt();become('op')}}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>10000&&!window.__fgIdle){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},1000);
@@ -182,6 +188,7 @@ setInterval(hearAuto,500);
 /* ---- v35: a watcher cannot touch the board; only the Take over button gives it control ---- */
 ['click','pointerdown','mousedown','mouseup','touchstart','touchend','keydown','keyup','input','change'].forEach(function(ev){document.addEventListener(ev,function(e){
 if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgtake,#fghear,#dl,#play,#fgva,#fgvox'))return;
+try{var vtk=t&&t.closest&&t.closest('.trk'),vhb=vtk&&vtk.querySelector('.th b');if(vhb&&vhb.textContent==='Vocals')return}catch(x){}
 if(ev==='touchend'||ev==='touchmove'||ev==='touchstart'){if(e.touches&&e.touches.length>=2)return;if(ev==='touchend')return;if(t&&t.closest&&!t.closest('button,input,select,canvas,.kn,.jack,.wk,.bk,label,[data-j]'))return}
 e.stopImmediatePropagation()},true)});
 /* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
