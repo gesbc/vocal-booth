@@ -21,6 +21,7 @@ for(var j=0;j<40;j++){for(var ti=0;ti<5;ti++)pub('tk/'+ti+'/'+j,'',true);pub('tk
 clearVox(0);lastPub='';pub('state','',true)}catch(e){lastErr='new '+e.message}}
 try{if(sessionStorage.getItem('fgIdle')){sessionStorage.removeItem('fgIdle');window.__fgIdle=1}}catch(e){}
 function rl(){try{sessionStorage.setItem('fgIdle','1')}catch(e){}setTimeout(function(){location.reload()},900)}
+var T1=110000,T2=120000,opT=0;try{if(/cdtest/.test(location.hash)){T1=5000;T2=15000}}catch(e){}
 var lastTouch=0,ov=document.createElement('div');
 ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;display:none;background:radial-gradient(ellipse at center,#7a0f1c 0%,#3d0610 60%,#14020a 100%);color:#f6e3a1;text-align:center;font-family:"Bodoni MT","Playfair Display","Didot",Georgia,"Times New Roman",serif;box-shadow:inset 0 0 0 1.4vmin #14020a,inset 0 0 0 1.9vmin #d9a93a';
 ov.innerHTML='<div style="margin-top:10vh;font-size:5vmin;letter-spacing:.5em;color:#f6e3a1;text-transform:uppercase">Still there?</div><div id="fgcd" style="font-size:46vmin;line-height:1.05;color:#ffd36a;font-weight:900;font-style:italic;text-shadow:0 0 1.5vmin #ffb300,0 0 4vmin #ff8a00,0.8vmin 0.8vmin 0 #5a3a00">10</div><div style="margin-top:2vh"><button id="fgcon" style="font-family:inherit;font-size:6vmin;letter-spacing:.2em;text-transform:uppercase;padding:2vmin 6vmin;margin:1vmin;border:.6vmin double #ffd36a;background:#a3162a;color:#ffe9a8;text-shadow:0 0 1vmin #ffb300">Continue</button><button id="fgbye" style="font-family:inherit;font-size:6vmin;letter-spacing:.2em;text-transform:uppercase;padding:2vmin 6vmin;margin:1vmin;border:.6vmin double #ffd36a;background:transparent;color:#ffe9a8">Goodbye</button></div>';
@@ -32,8 +33,8 @@ function bye(){try{ov.style.display='none';newSession();pub('cmd','bye');window.
 
 setInterval(function(){try{if(role!=='op'){lastTouch=0;ov.style.display='none';return}
 if(!lastTouch)lastTouch=Date.now();var idle=Date.now()-lastTouch;
-if(idle>=120000){bye();return}
-if(idle>=110000){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math.max(0,Math.ceil((120000-idle)/1000))}else ov.style.display='none'}catch(e){}},300);
+if(idle>=T2){bye();return}
+if(idle>=T1){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math.max(0,Math.ceil((T2-idle)/1000))}else ov.style.display='none'}catch(e){}},300);
 function actNow(){if(role==='op'){myAct=lastTouch=Date.now()}}
 document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(window.__fgIdle||Date.now()-lastOpA>120000||Date.now()-opSeen>7000){window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')}}else if(role==='op'){if(ov.style.display==='block'&&ov.contains(e.target)&&e.target.id==='fgbye')return;myAct=lastTouch=Date.now()}},true);
 ['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
@@ -110,7 +111,7 @@ function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
 if(r==='op'){try{if(mg0!==null&&master&&master.gain){master.gain.value=mg0;mg0=null}}catch(e){}}
-if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))}
+if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)}
 if(r==='watch'&&rawState)apply(rawState)}
 /* ---- piano and drum keys ---- */
 var kn0=window.keyNote;
@@ -142,7 +143,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t>opT)opT=o.t;if(o.id===myId)return;lastOpA=o.a||0;
 if(role==='op'){if((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId)){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
@@ -164,10 +165,10 @@ var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
 c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'pos');c.subscribe(BASE+'tk/#')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
-setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else{adopt();become('op')}}},3500);
+setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(rawState&&Date.now()-opT>T2){window.__fgIdle=1;newSession();become('watch')}else{adopt();become('op')}}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000&&!window.__fgIdle){adopt();become('op')}
-else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},2000);
+else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)},2000);
 setInterval(function(){try{var pl=document.getElementById('play');if(pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;var mine=pl.src;if(!ctx)setupAudio();vst('new recording found, reading it...');fetch(mine).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){sendVocal(mine,b)}).catch(function(e){lastErr='rec '+e.message;vst('could not read the recording: '+e.message)})}}catch(e){}},1000);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
