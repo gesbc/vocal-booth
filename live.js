@@ -153,7 +153,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t&&Date.now()-o.t>900000)return;if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t&&Date.now()-o.t>900000)return;if(o.t&&performance.now()<5000&&Date.now()-o.t>30000)return;if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
 if(role==='op'){if(Date.now()-(window.__fgOpSince||0)<8000&&((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId))){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
