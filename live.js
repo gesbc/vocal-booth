@@ -126,12 +126,13 @@ try{kn0(tr,k.m)}catch(e){}}
 else if(t==='take'&&role==='watch')gotTake(m)
 else if(t.indexOf('tk/')===0){if(m)gotTake(m)}
 else if(t==='voice'&&role==='watch')gotVoice(m)
+else if(t==='vox'){gotVv(m)}
 else if(t==='cmd'&&m==='clearvox'){clearVox(1)}
 else if(t==='cmd'&&m==='go'&&role==='op'){window.__fgA=1;try{document.getElementById('go').click()}catch(e){}window.__fgA=0}
 else if(t==='mix'&&role==='watch')gotMix(m)}
 ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].forEach(function(u){try{
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
-c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'tk/#')});
+c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'tk/#')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
 setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
@@ -147,18 +148,31 @@ var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.n
 var vUrl='',vBuf=null,lastLive=0;
 function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
 if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
-v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;background:transparent"></canvas><audio id="fgva" style="display:none"></audio>';
-v.querySelector('#fgvx').onclick=function(){clearVox(0)}}
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvm" class="sm" style="margin-left:auto">Mute</button><input id="fgvv" type="range" min="0" max="1.5" step="0.01" value="1" style="width:64px"><input id="fgvp" type="range" min="-1" max="1" step="0.05" value="0" style="width:44px"><button id="fgvx" class="sm">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;background:transparent"></canvas><audio id="fgva" style="display:none"></audio>';
+v.querySelector('#fgvx').onclick=function(){clearVox(0)};
+v.querySelector('#fgvv').oninput=function(){vv.vol=+this.value;applyVv();pubVv()};
+v.querySelector('#fgvp').oninput=function(){vv.pan=+this.value;applyVv();pubVv()};
+v.querySelector('#fgvm').onclick=function(){vv.mut=vv.mut?0:1;applyVv();pubVv()}}
 if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
 function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
 function paintVox(){try{if(Date.now()-lastLive<1500)return;var v=vbox();if(!v||!vUrl)return;var a=v.querySelector('audio');
 if(a.getAttribute('data-u')!==vUrl){a.setAttribute('data-u',vUrl);a.src=vUrl}
 if(v.getAttribute('data-d')===vUrl+(vBuf?'1':'0'))return;v.setAttribute('data-d',vUrl+(vBuf?'1':'0'));
-var cv=v.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
-if(vBuf){var d=vBuf.getChannelData(0),st=Math.max(1,Math.floor(d.length/cv.width)),x,i,m;g.fillStyle='#ff6ec7';
-for(x=0;x<cv.width;x++){m=0;for(i=0;i<st;i+=Math.max(1,st>>4)){var q=Math.abs(d[x*st+i]||0);if(q>m)m=q}var h=Math.max(1,m*cv.height*.95);g.fillRect(x,(cv.height-h)/2,1,h)}
-document.getElementById('fgvs').textContent='vocal take '+vBuf.duration.toFixed(1)+' s'}
-else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
+vPk=null;document.getElementById('fgvs').textContent=vBuf?'vocal take '+vBuf.duration.toFixed(1)+' s':'vocal take'}catch(e){}}
+var vPk=null;
+/* the vocal track keeps time like the instrument tracks: same time marks and the same white needle while Play all runs */
+function drawVox(){try{var v=vbox(),cv=v&&v.querySelector('#fgvc');
+if(cv&&Date.now()-lastLive>=1500){var g=cv.getContext('2d'),w=cv.width,h=cv.height,mx=0,i,s,x;g.clearRect(0,0,w,h);
+TR.forEach(function(T){if(T.take&&T.take.duration>mx)mx=T.take.duration});if(vBuf&&vBuf.duration>mx)mx=vBuf.duration;
+var rc=(typeof tRec!=='undefined'&&tRec)?(Date.now()-tStart)/1000:null,ph=null;
+if(rc!==null)ph=rc;else if(ctx&&typeof pT0!=='undefined'&&((typeof playing!=='undefined'&&playing.length)||running)){ph=Math.max(0,ctx.currentTime-pT0);if(ph>mx+0.3)ph=null}
+var span=Math.min(300,Math.ceil(Math.max(30,mx,rc||0)/10)*10),stp=span<=60?5:span<=120?10:30;
+g.font='10px sans-serif';g.fillStyle='#7f8ca3';g.strokeStyle='rgba(255,255,255,.08)';
+for(s=0;s<=span;s+=stp){x=s/span*w;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.fillText(Math.floor(s/60)+':'+('0'+s%60).slice(-2),x+2,10)}
+if(vBuf){if(!vPk){var d=vBuf.getChannelData(0),N=600,b=Math.floor(d.length/N)||1;vPk=new Float32Array(N);for(i=0;i<N;i++){var m=0,s0=i*b;for(var j=0;j<b&&s0+j<d.length;j+=8){var q=Math.abs(d[s0+j]);if(q>m)m=q}vPk[i]=m}}
+g.fillStyle='#ff6ec7';var tw=vBuf.duration/span*w,N2=vPk.length;for(i=0;i<N2;i++){var hh=Math.max(1,vPk[i]*(h-18));g.fillRect(i/N2*tw,h/2+6-hh/2,Math.max(1,tw/N2),hh)}}
+if(ph!==null){var px=Math.min(1,ph/span)*w;g.shadowColor='#fff';g.shadowBlur=8;g.fillStyle='#fff';g.fillRect(px-1,0,2,h);g.shadowBlur=0}}}catch(e){}requestAnimationFrame(drawVox)}
+requestAnimationFrame(drawVox);
 setInterval(paintVox,1000);
 /* live vocal line: a moving pink line that follows the voice while someone sings, on both pages */
 var vpk=[],vdirty=0;
@@ -169,6 +183,14 @@ for(x=0;x<vpk.length;x++){var m=Math.max(1,vpk[x]*h*.95);g.fillRect(x*2,(h-m)/2,
 try{new BroadcastChannel('fgv').addEventListener('message',function(e){try{var raw=e.data;if(!raw||!raw.byteLength||Date.now()<(window.__fgSkip||0))return;var cp=raw.slice(0),u2=URL.createObjectURL(new Blob([raw.slice(0)],{type:'audio/webm'}));
 if(!ctx)setupAudio();vst('vocal from the booth found, reading it...');
 ctx.decodeAudioData(cp).then(function(b){lastRec=u2;sendVocal(u2,b)}).catch(function(er){vst('could not read the booth vocal: '+er.message)})}catch(x){}})}catch(e){}
+/* vocal track dials: volume, mute and pan work like the other tracks and are shared by both pages */
+var vv={vol:1,mut:0,pan:0},vG=null,vP=null;
+function vchain(){try{if(vG||!ctx)return vG;vG=ctx.createGain();if(ctx.createStereoPanner){vP=ctx.createStereoPanner();vG.connect(vP);vP.connect(typeof master!=='undefined'&&master?master:ctx.destination)}else vG.connect(typeof master!=='undefined'&&master?master:ctx.destination)}catch(e){}return vG}
+function applyVv(){try{if(vG)vG.gain.value=vv.mut?0:vv.vol;if(vP)vP.pan.value=vv.pan;var v=document.getElementById('fgvox');if(v){v.querySelector('#fgvv').value=vv.vol;v.querySelector('#fgvp').value=vv.pan;var m=v.querySelector('#fgvm');m.textContent=vv.mut?'Muted':'Mute';m.style.opacity=vv.mut?'.5':'1'}}catch(e){}}
+function pubVv(){pub('vox',JSON.stringify(vv),true)}
+function gotVv(m){try{var o=JSON.parse(m);vv={vol:+o.vol||0,mut:o.mut?1:0,pan:+o.pan||0};applyVv()}catch(e){}}
+try{var st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){try{var b=this.buffer;if(b&&typeof b.k==='number'&&b.numberOfChannels===2&&ctx&&this.context===ctx){vchain();if(vG){this.disconnect();this.connect(vG);applyVv()}}}catch(e){}return st0.apply(this,arguments)}}catch(e){}
+setInterval(applyVv,2000);
 var wasRun=false,vSrc=null;
 /* every vocal made in the Vocals box (Record voice, Re-record voice, Load voice file) goes to the other page, whoever is playing */
 var vsAt=0;
@@ -182,7 +204,7 @@ var v=document.getElementById('fgvox');if(v){v.removeAttribute('data-d');var a=v
 var p=document.getElementById('play'),d=document.getElementById('dl');if(p){try{p.pause()}catch(e){}p.removeAttribute('src');p.style.display='none'}if(d)d.style.display='none';
 lastRec='';vst('cleared: no vocal yet');
 if(!remote){for(var j=0;j<40;j++)pub('tk/r/'+j,'',true);pub('cmd','clearvox')}}catch(e){}}
-function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(ctx.destination);vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
+function vocalStart(){vocalStop();try{if(window.VK&&window.VK.style.display==='block'){vst('vocal plays with Play all');return}if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vchain();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(vG||ctx.destination);applyVv();vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
 setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
