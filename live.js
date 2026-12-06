@@ -143,14 +143,14 @@ TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,
 if(MX&&MX.take&&MX.take!==sentMX){sentMX=MX.take;sendTake('m',MX.take)}
 var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.now();pub('state',s,true)}},700);
 /* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
-var vUrl='',vBuf=null;
+var vUrl='',vBuf=null,lastLive=0;
 function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
 if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
-v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvl" width="600" height="40" style="width:100%;height:40px;display:block;margin-top:4px;border-radius:10px;background:rgba(0,0,0,.2)"></canvas><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>';
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>';
 v.querySelector('#fgvx').onclick=function(){clearVox(0)}}
 if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
 function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
-function paintVox(){try{var v=vbox();if(!v||!vUrl)return;var a=v.querySelector('audio');
+function paintVox(){try{if(Date.now()-lastLive<1500)return;var v=vbox();if(!v||!vUrl)return;var a=v.querySelector('audio');
 if(a.getAttribute('data-u')!==vUrl){a.setAttribute('data-u',vUrl);a.src=vUrl}
 if(v.getAttribute('data-d')===vUrl+(vBuf?'1':'0'))return;v.setAttribute('data-d',vUrl+(vBuf?'1':'0'));
 var cv=v.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
@@ -161,8 +161,8 @@ else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
 setInterval(paintVox,1000);
 /* live vocal line: a moving pink line that follows the voice while someone sings, on both pages */
 var vpk=[],vdirty=0;
-function liveP(p){vpk.push(Math.min(1,p*4));if(vpk.length>300)vpk.shift();vdirty=1}
-setInterval(function(){try{if(!vdirty)return;vdirty=0;var v=vbox();if(!v)return;var cv=v.querySelector('#fgvl');if(!cv)return;var g=cv.getContext('2d'),h=cv.height,x;g.clearRect(0,0,cv.width,h);g.fillStyle='#ff6ec7';
+function liveP(p){vpk.push(Math.min(1,p*4));if(vpk.length>300)vpk.shift();vdirty=1;lastLive=Date.now()}
+setInterval(function(){try{if(!vdirty)return;vdirty=0;var v=vbox();if(!v)return;var cv=v.querySelector('#fgvc');if(!cv)return;v.removeAttribute('data-d');var g=cv.getContext('2d'),h=cv.height,x;g.clearRect(0,0,cv.width,h);g.fillStyle='#ff6ec7';
 for(x=0;x<vpk.length;x++){var m=Math.max(1,vpk[x]*h*.95);g.fillRect(x*2,(h-m)/2,1.5,m)}}catch(e){}},80);
 /* vocals recorded on the vocal booth page arrive here, show in the pink box and go to the other page */
 try{new BroadcastChannel('fgv').addEventListener('message',function(e){try{var raw=e.data;if(!raw||!raw.byteLength)return;var cp=raw.slice(0),u2=URL.createObjectURL(new Blob([raw.slice(0)],{type:'audio/webm'}));
