@@ -164,6 +164,10 @@ var vpk=[],vdirty=0;
 function liveP(p){vpk.push(Math.min(1,p*4));if(vpk.length>300)vpk.shift();vdirty=1}
 setInterval(function(){try{if(!vdirty)return;vdirty=0;var v=vbox();if(!v)return;var cv=v.querySelector('#fgvl');if(!cv)return;var g=cv.getContext('2d'),h=cv.height,x;g.clearRect(0,0,cv.width,h);g.fillStyle='#ff6ec7';
 for(x=0;x<vpk.length;x++){var m=Math.max(1,vpk[x]*h*.95);g.fillRect(x*2,(h-m)/2,1.5,m)}}catch(e){}},80);
+/* vocals recorded on the vocal booth page arrive here, show in the pink box and go to the other page */
+try{new BroadcastChannel('fgv').addEventListener('message',function(e){try{var raw=e.data;if(!raw||!raw.byteLength)return;var cp=raw.slice(0),u2=URL.createObjectURL(new Blob([raw.slice(0)],{type:'audio/webm'}));
+if(!ctx)setupAudio();vst('vocal from the booth found, reading it...');
+ctx.decodeAudioData(cp).then(function(b){lastRec=u2;showVox(u2,b);if(role!=='watch')sendTake('r',b)}).catch(function(er){vst('could not read the booth vocal: '+er.message)})}catch(x){}})}catch(e){}
 var wasRun=false,vSrc=null;
 function vocalStop(){try{if(vSrc){vSrc.stop();vSrc=null}var a=document.getElementById('fgva');if(a)a.pause()}catch(e){}}
 function vst(t){var s=document.getElementById('fgvs');if(s)s.textContent=t}
