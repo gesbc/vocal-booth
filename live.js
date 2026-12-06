@@ -136,7 +136,7 @@ setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000){adopt();become('op')}
 else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},2000);
-setInterval(function(){try{var pl=document.getElementById('play');if(role==='op'&&pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;if(!ctx)setupAudio();fetch(pl.src).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){showVox(lastRec,b);sendTake('r',b)}).catch(function(e){lastErr='rec '+e.message})}}catch(e){}},1500);
+setInterval(function(){try{var pl=document.getElementById('play');if(pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;var mine=pl.src;if(!ctx)setupAudio();vst('new recording found, reading it...');fetch(mine).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){showVox(mine,b);if(role!=='watch')sendTake('r',b)}).catch(function(e){lastErr='rec '+e.message;vst('could not read the recording: '+e.message)})}}catch(e){}},1000);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
 if(MX&&MX.take&&MX.take!==sentMX){sentMX=MX.take;sendTake('m',MX.take)}
