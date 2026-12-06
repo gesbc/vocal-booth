@@ -3,7 +3,7 @@
    Same file for the Wix embed and the GitHub page. */
 (function(){
 if(window.__fgLive)return;window.__fgLive=1;
-var BASE='fogyglow/studio/v33/',role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
+var BASE='fogyglow/studio/v33/',posT0=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
 var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer';
 bn.textContent='connecting...';document.body.appendChild(bn);
@@ -79,7 +79,7 @@ fixAudio();
 var vkb=null;try{[].forEach.call(document.querySelectorAll('#tracks .trk'),function(e){var b=e.querySelector('.th b');if(b&&b.textContent==='Vocals')vkb=e})}catch(e){}
 render();applyAll();showPn();
 try{var tk0=document.getElementById('tracks');if(vkb&&tk0&&vkb.parentNode!==tk0)tk0.appendChild(vkb);if(vkb&&tk0&&tk0.firstChild!==vkb)tk0.insertBefore(vkb,tk0.firstChild)}catch(e){}}
-if(!!o.run!==!!running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}}
+if(!!o.run!==!!running){var off=0;if(o.run&&posT0&&Date.now()-posT0<290000)off=Math.max(0,(Date.now()-posT0)/1000);window.__fgOff=off>1?off:0;window.__fgA=1;document.getElementById('go').click();window.__fgA=0;if(window.__fgOff>0){try{pT0-=window.__fgOff}catch(e){}}window.__fgOff=0}}
 function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
@@ -126,13 +126,14 @@ try{kn0(tr,k.m)}catch(e){}}
 else if(t==='take'&&role==='watch')gotTake(m)
 else if(t.indexOf('tk/')===0){if(m)gotTake(m)}
 else if(t==='voice'&&role==='watch')gotVoice(m)
+else if(t==='pos'){try{var po=JSON.parse(m);posT0=po.run?po.t0:0}catch(e){}}
 else if(t==='vox'){gotVv(m)}
 else if(t==='cmd'&&m==='clearvox'){clearVox(1)}
 else if(t==='cmd'&&m==='go'&&role==='op'){window.__fgA=1;try{document.getElementById('go').click()}catch(e){}window.__fgA=0}
 else if(t==='mix'&&role==='watch')gotMix(m)}
 ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].forEach(function(u){try{
 var c=mqtt.connect(u,{reconnectPeriod:3000});cs.push(c);
-c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'tk/#')});
+c.on('connect',function(){c.subscribe(BASE+'op');c.subscribe(BASE+'state');c.subscribe(BASE+'key');c.subscribe(BASE+'take');c.subscribe(BASE+'voice');c.subscribe(BASE+'mix');c.subscribe(BASE+'cmd');c.subscribe(BASE+'vox');c.subscribe(BASE+'pos');c.subscribe(BASE+'tk/#')});
 c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e){}});
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
 setTimeout(function(){if(role==='?'){adopt();become('op')}},3500);
@@ -189,7 +190,7 @@ function vchain(){try{if(vG||!ctx)return vG;vG=ctx.createGain();if(ctx.createSte
 function applyVv(){try{if(vG)vG.gain.value=vv.mut?0:vv.vol;if(vP)vP.pan.value=vv.pan;var v=document.getElementById('fgvox');if(v){v.querySelector('#fgvv').value=vv.vol;v.querySelector('#fgvp').value=vv.pan;var m=v.querySelector('#fgvm');m.textContent=vv.mut?'Muted':'Mute';m.style.opacity=vv.mut?'.5':'1'}}catch(e){}}
 function pubVv(){pub('vox',JSON.stringify(vv),true)}
 function gotVv(m){try{var o=JSON.parse(m);vv={vol:+o.vol||0,mut:o.mut?1:0,pan:+o.pan||0};applyVv()}catch(e){}}
-try{var st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){try{var b=this.buffer;if(b&&typeof b.k==='number'&&b.numberOfChannels===2&&ctx&&this.context===ctx){vchain();if(vG){this.disconnect();this.connect(vG);applyVv()}}}catch(e){}return st0.apply(this,arguments)}}catch(e){}
+try{var st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){try{var b=this.buffer;if(b&&typeof b.k==='number'&&b.numberOfChannels===2&&ctx&&this.context===ctx){vchain();if(vG){this.disconnect();this.connect(vG);applyVv()}}}catch(e){}var of0=window.__fgOff||0,bb0=this.buffer;if(of0>0&&bb0&&bb0.duration>1.5&&bb0.duration>of0+0.2){try{return st0.call(this,arguments[0]||0,of0)}catch(e){}}return st0.apply(this,arguments)}}catch(e){}
 setInterval(applyVv,2000);
 var wasRun=false,vSrc=null;
 /* every vocal made in the Vocals box (Record voice, Re-record voice, Load voice file) goes to the other page, whoever is playing */
@@ -207,7 +208,7 @@ if(!remote){for(var j=0;j<40;j++)pub('tk/r/'+j,'',true);pub('cmd','clearvox')}}c
 function vocalStart(){vocalStop();try{if(window.VK&&window.VK.style.display==='block'){vst('vocal plays with Play all');return}if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vchain();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(vG||ctx.destination);applyVv();vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
-setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
+setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop();if(role==='op')pub('pos',JSON.stringify({run:r,t0:Date.now()}),true)}}catch(e){}},100);
 setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks .trk'),function(bx){var hb=bx.querySelector('.th b');if(!hb||hb.textContent!=='Vocals')return;var th=bx.querySelector('.th'),has=false;
 [].forEach.call(th.querySelectorAll('button'),function(b){var t=b.textContent;if(t==='Full booth page')b.style.display='none';else if(t==='Record voice'||t==='Record'||t==='Stop'){has=true;b.style.display=''}});
 if(!has){var nb=document.createElement('button');nb.className='sm';nb.textContent='Record';nb.onclick=function(){var r=document.getElementById('rec');if(r)r.click()};th.appendChild(nb)}})}catch(e){}},700);
