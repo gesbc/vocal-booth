@@ -10,8 +10,15 @@ bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
+function newSession(){try{if(running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}
+while(TR.length){var x=TR.pop();if(x.g){try{x.g.disconnect()}catch(e){}}}
+['drums','piano','bass','pad','mod'].forEach(function(k){addTrack(k,false)});
+if(MX)MX.take=null;sentMX=null;sent={};lastTr='';pend={};
+try{render();applyAll();if(typeof drawTL==='function')drawTL()}catch(e){}
+for(var j=0;j<40;j++){for(var ti=0;ti<5;ti++)pub('tk/'+ti+'/'+j,'',true);pub('tk/m/'+j,'',true)}
+clearVox(0);lastPub='';pub('state','',true)}catch(e){lastErr='new '+e.message}}
 function actNow(){if(role==='op')myAct=Date.now()}
-document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(Date.now()-lastOpA>120000||Date.now()-opSeen>7000){myAct=Date.now();become('op')}}else if(role==='op')myAct=Date.now()},true);
+document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(Date.now()-lastOpA>120000||Date.now()-opSeen>7000){newSession();myAct=Date.now();become('op')}}else if(role==='op')myAct=Date.now()},true);
 ['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
 document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault();pub('cmd','go')}},true);
 function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
