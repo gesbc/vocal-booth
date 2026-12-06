@@ -146,7 +146,7 @@ var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.n
 var vUrl='',vBuf=null,lastLive=0;
 function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
 if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
-v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>';
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;background:transparent"></canvas><audio id="fgva" style="display:none"></audio>';
 v.querySelector('#fgvx').onclick=function(){clearVox(0)}}
 if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
 function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
