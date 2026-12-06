@@ -158,8 +158,10 @@ else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
 setInterval(paintVox,1000);
 var wasRun=false,vSrc=null;
 function vocalStop(){try{if(vSrc){vSrc.stop();vSrc=null}var a=document.getElementById('fgva');if(a)a.pause()}catch(e){}}
-function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(ctx.destination);vSrc.start(0);return}
-var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){}}
+function vst(t){var s=document.getElementById('fgvs');if(s)s.textContent=t}
+function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(ctx.destination);vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
+vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
+var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
 setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
 setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'||b.textContent==='Mic: off')b.style.display='none'})}catch(e){}},700);
 })();
