@@ -175,20 +175,14 @@ TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,
 if(MX&&MX.take&&MX.take!==sentMX){sentMX=MX.take;sendTake('m',MX.take)}
 var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.now();pub('state',s,true)}},700);
 /* ---- v36: watcher sound switch. Phones keep web sound off until a tap on a real button ---- */
-var hb=document.createElement('button');hb.id='fghear';hb.textContent='TAP TO HEAR THE BOARD';
-hb.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:70;padding:16px 26px;border-radius:14px;background:#ff8a00;border:0;color:#000;font-size:18px;font-weight:700;display:none';
-document.body.appendChild(hb);
-function hearGo(e){try{if(e){e.stopPropagation();e.preventDefault()}if(!ctx)setupAudio();ctx.resume();fixAudio();var o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0.0001;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.05)}catch(x){}}
-hb.addEventListener('click',hearGo);hb.addEventListener('touchend',hearGo);
-setInterval(function(){var on=false;try{on=ctx&&ctx.state==='running'}catch(e){}hb.style.display=(role==='watch'&&!on)?'block':'none'},400);
+/* v38: no hear button. Sound starts by itself; the first touch of any kind (tap, drag or pinch) turns it on. */
+function hearAuto(){try{if(role!=='watch')return;if(!ctx)setupAudio();if(ctx&&ctx.state!=='running')ctx.resume();fixAudio()}catch(x){}}
+setInterval(hearAuto,500);
+['touchstart','touchmove','touchend','pointerdown','pointerup','mousedown','click','keydown','wheel','scroll'].forEach(function(ev){window.addEventListener(ev,hearAuto,{capture:true,passive:true})});
 /* ---- v35: a watcher cannot touch the board; only the Take over button gives it control ---- */
-var tb=document.createElement('button');tb.id='fgtake';tb.textContent='Take over the board';
-tb.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.8);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;display:none';
-document.body.appendChild(tb);
-tb.addEventListener('click',function(e){e.stopPropagation();if(role!=='watch')return;if(!confirm('Take over the board? The current player will be switched to watching.'))return;window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')});
-setInterval(function(){tb.style.display=role==='watch'?'block':'none'},300);
 ['click','pointerdown','mousedown','mouseup','touchstart','touchend','keydown','keyup','input','change'].forEach(function(ev){document.addEventListener(ev,function(e){
 if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgtake,#fghear,#dl,#play,#fgva,#fgvox'))return;
+if(ev==='touchend'||ev==='touchmove'||ev==='touchstart'){if(e.touches&&e.touches.length>=2)return;if(ev==='touchend')return;if(t&&t.closest&&!t.closest('button,input,select,canvas,.kn,.jack,.wk,.bk,label,[data-j]'))return}
 e.stopImmediatePropagation()},true)});
 /* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
 var vUrl='',vBuf=null,lastLive=0;
