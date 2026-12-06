@@ -24,7 +24,8 @@ if(role==='watch'){unlock();bn.textContent='WATCHING | link '+lk+'/2 | state '+a
 else if(role==='op'){bn.textContent='PLAYING | link '+lk+'/2 | mix tap '+(mxT?'on':'off')+' | sound '+(on?'on':'off')}
 else bn.textContent='connecting... link '+lk+'/2';
 if(lastErr)bn.textContent+=' | ERR '+lastErr;
-bn.textContent+=' | id '+myId.slice(0,4)+' rx '+JSON.stringify(rx).replace(/["{}]/g,'')},1000);
+bn.textContent+=' | js10c | id '+myId.slice(0,4)+' rx '+JSON.stringify(rx).replace(/["{}]/g,'')},1000);
+setTimeout(function(){try{if(!vBuf)vst('no saved vocal on the live line yet: record one on the vocal booth page')}catch(e){}},15000);
 /* ---- live voice: the player's mic goes to every watcher ---- */
 var vseq=0,vseen={},vnext=0;
 function mu(x){var s=x<0?128:0;x=Math.abs(x);if(x>1)x=1;return s|Math.round(Math.log(1+255*x)/Math.log(256)*127)}
@@ -109,7 +110,7 @@ if(a.p[o.i]!=null)return;a.p[o.i]=o.d;a.c++;
 if(a.c<a.n)return;delete asm[o.id];doneTk[o.id]=1;
 try{var s=atob(a.p.join('')),u=new Uint8Array(s.length);for(var j=0;j<s.length;j++)u[j]=s.charCodeAt(j);
 if(!ctx)setupAudio();
-if(a.ti==='r'){var bu=URL.createObjectURL(new Blob([u],{type:'audio/wav'})),p2=document.getElementById('play'),d2=document.getElementById('dl');lastRec=bu;p2.src=bu;p2.style.display='block';d2.href=bu;d2.download='fogyglow-take.wav';d2.style.display='inline';ctx.decodeAudioData(u.buffer).then(function(b){showVox(bu,b)}).catch(function(){showVox(bu,null)});return}
+if(a.ti==='r'){var bu=URL.createObjectURL(new Blob([u],{type:'audio/wav'})),p2=document.getElementById('play'),d2=document.getElementById('dl');lastRec=bu;p2.src=bu;p2.style.display='block';d2.href=bu;d2.download='fogyglow-take.wav';d2.style.display='inline';var cpy=u.buffer.slice(0);ctx.decodeAudioData(u.buffer).then(function(b){showVox(bu,b)}).catch(function(){showVox(bu,null)});try{window.__fgSkip=Date.now()+4000;var rc=new BroadcastChannel('fgv');rc.postMessage(cpy);setTimeout(function(){try{rc.close()}catch(e){}},2000)}catch(e){}return}
 ctx.decodeAudioData(u.buffer).then(function(b){
 if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')renderMixer()}
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
@@ -165,7 +166,7 @@ function liveP(p){vpk.push(Math.min(1,p*4));if(vpk.length>300)vpk.shift();vdirty
 setInterval(function(){try{if(!vdirty)return;vdirty=0;var v=vbox();if(!v)return;var cv=v.querySelector('#fgvc');if(!cv)return;v.removeAttribute('data-d');var g=cv.getContext('2d'),h=cv.height,x;g.clearRect(0,0,cv.width,h);g.fillStyle='#ff6ec7';
 for(x=0;x<vpk.length;x++){var m=Math.max(1,vpk[x]*h*.95);g.fillRect(x*2,(h-m)/2,1.5,m)}}catch(e){}},80);
 /* vocals recorded on the vocal booth page arrive here, show in the pink box and go to the other page */
-try{new BroadcastChannel('fgv').addEventListener('message',function(e){try{var raw=e.data;if(!raw||!raw.byteLength)return;var cp=raw.slice(0),u2=URL.createObjectURL(new Blob([raw.slice(0)],{type:'audio/webm'}));
+try{new BroadcastChannel('fgv').addEventListener('message',function(e){try{var raw=e.data;if(!raw||!raw.byteLength||Date.now()<(window.__fgSkip||0))return;var cp=raw.slice(0),u2=URL.createObjectURL(new Blob([raw.slice(0)],{type:'audio/webm'}));
 if(!ctx)setupAudio();vst('vocal from the booth found, reading it...');
 ctx.decodeAudioData(cp).then(function(b){lastRec=u2;showVox(u2,b);sendTake('r',b)}).catch(function(er){vst('could not read the booth vocal: '+er.message)})}catch(x){}})}catch(e){}
 var wasRun=false,vSrc=null;
