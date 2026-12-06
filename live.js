@@ -6,7 +6,7 @@ if(window.__fgLive)return;window.__fgLive=1;
 var BASE='fogyglow/studio/v33/',posT0=0,lastOpA=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
 var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer;display:none!important';
-bn.textContent='connecting...';document.body.appendChild(bn);
+bn.textContent='connecting...';document.body.appendChild(bn);try{if(/debug/.test(location.hash))bn.style.setProperty('display','block','important')}catch(e){}
 var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
@@ -17,7 +17,7 @@ if(MX)MX.take=null;sentMX=null;sent={};lastTr='';pend={};
 try{render();applyAll();if(typeof drawTL==='function')drawTL()}catch(e){}
 clearVox(1)}catch(e){lastErr='wipe '+e.message}}
 function newSession(){try{wipeLocal();
-for(var j=0;j<40;j++){for(var ti=0;ti<5;ti++)pub('tk/'+ti+'/'+j,'',true);pub('tk/m/'+j,'',true)}
+for(var j=0;j<160;j++){for(var ti=0;ti<5;ti++)pub('tk/'+ti+'/'+j,'',true);pub('tk/m/'+j,'',true)}
 clearVox(0);lastPub='';pub('state','',true)}catch(e){lastErr='new '+e.message}}
 try{if(sessionStorage.getItem('fgIdle')){sessionStorage.removeItem('fgIdle');window.__fgIdle=1}}catch(e){}
 function rl(){try{sessionStorage.setItem('fgIdle','1')}catch(e){}setTimeout(function(){location.reload()},900)}
@@ -38,7 +38,7 @@ if(idle>=T1){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math
 function actNow(){if(role==='op'){myAct=lastTouch=Date.now()}}
 document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(window.__fgIdle||Date.now()-lastOpA>120000||Date.now()-opSeen>7000){window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')}}else if(role==='op'){if(ov.style.display==='block'&&ov.contains(e.target)&&e.target.id==='fgbye')return;myAct=lastTouch=Date.now()}},true);
 ['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
-document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){window.__fgIdle=0;adopt();myAct=lastTouch=Date.now();become('op')}},true);
+document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault();pub('cmd','go')}},true);
 function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
 function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
 ['pointerdown','touchend','click','keydown','wheel'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
@@ -111,7 +111,7 @@ function become(r){role=r;document.body.classList.toggle('fgw',r==='watch');
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
 if(r==='op'){try{if(mg0!==null&&master&&master.gain){master.gain.value=mg0;mg0=null}}catch(e){}}
-if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)}
+if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))}
 if(r==='watch'&&rawState)apply(rawState)}
 /* ---- piano and drum keys ---- */
 var kn0=window.keyNote;
@@ -119,7 +119,7 @@ if(typeof kn0==='function'){window.keyNote=function(t,m){
 if(role!=='watch'){var i=TR.indexOf(t);if(i>=0)pub('key',JSON.stringify({i:i,m:m}))}
 return kn0.apply(this,arguments)}}
 /* ---- takes ---- */
-function toWav(b){var n=b.numberOfChannels,f=Math.max(1,Math.round(b.sampleRate/16000)),sr=Math.round(b.sampleRate/f),len=Math.min(Math.floor(b.length/f),40*sr),ch=[],c,i,k;
+function toWav(b){var n=b.numberOfChannels,f=Math.max(1,Math.round(b.sampleRate/(b.duration>40?8000:16000))),sr=Math.round(b.sampleRate/f),len=Math.min(Math.floor(b.length/f),300*sr),ch=[],c,i,k;
 for(c=0;c<n;c++)ch.push(b.getChannelData(c));
 var ab=new ArrayBuffer(44+len*2),v=new DataView(ab);
 function w(o,s){for(var j=0;j<s.length;j++)v.setUint8(o+j,s.charCodeAt(j))}
@@ -128,7 +128,7 @@ for(i=0;i<len;i++){var s=0;for(k=0;k<f;k++)for(c=0;c<n;c++)s+=ch[c][i*f+k];s/=f*
 return ab}
 function b64(ab){var u=new Uint8Array(ab),o='',i;for(i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
 function sendTake(ti,buf){try{var d=b64(toWav(buf)),id=Math.random().toString(36).slice(2,8),SZ=48000,n=Math.ceil(d.length/SZ);doneTk[id]=1;
-for(var j=n;j<40;j++)pub('tk/'+ti+'/'+j,'',true);
+for(var j=n;j<160;j++)pub('tk/'+ti+'/'+j,'',true);
 for(var i=0;i<n;i++)(function(i){setTimeout(function(){var p=JSON.stringify({id:id,ti:ti,n:n,i:i,d:d.slice(i*SZ,(i+1)*SZ)});pub('take',p);pub('tk/'+ti+'/'+i,p,true)},i*60)})(i)}catch(e){}}
 function gotTake(m){var o;try{o=JSON.parse(m)}catch(e){return}
 if(doneTk[o.id])return;
@@ -143,7 +143,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t>opT)opT=o.t;if(o.id===myId)return;if(Date.now()-o.t>15000)return;lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;lastOpA=o.a||0;
 if(role==='op'){if((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId)){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
@@ -168,7 +168,7 @@ function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date
 setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(rawState&&Date.now()-opT>T2){newSession();become('op')}else{adopt();become('op')}}},3500);
 setInterval(function(){
 if(role==='watch'&&Date.now()-opSeen>7000&&!window.__fgIdle){adopt();become('op')}
-else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)},2000);
+else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},2000);
 setInterval(function(){try{var pl=document.getElementById('play');if(pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;var mine=pl.src;if(!ctx)setupAudio();vst('new recording found, reading it...');fetch(mine).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){sendVocal(mine,b)}).catch(function(e){lastErr='rec '+e.message;vst('could not read the recording: '+e.message)})}}catch(e){}},1000);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
@@ -233,7 +233,7 @@ function clearVox(remote){try{vocalStop();vUrl='';vBuf=null;
 var v=document.getElementById('fgvox');if(v){v.removeAttribute('data-d');var a=v.querySelector('audio');a.removeAttribute('data-u');a.removeAttribute('src');var cv=v.querySelector('canvas');cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
 var p=document.getElementById('play'),d=document.getElementById('dl');if(p){try{p.pause()}catch(e){}p.removeAttribute('src');p.style.display='none'}if(d)d.style.display='none';
 lastRec='';vst('cleared: no vocal yet');
-if(!remote){for(var j=0;j<40;j++)pub('tk/r/'+j,'',true);pub('cmd','clearvox')}}catch(e){}}
+if(!remote){for(var j=0;j<160;j++)pub('tk/r/'+j,'',true);pub('cmd','clearvox')}}catch(e){}}
 function vocalStart(){vocalStop();try{if(window.VK&&window.VK.style.display==='block'){vst('vocal plays with Play all');return}if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vchain();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(vG||ctx.destination);applyVv();vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
@@ -241,4 +241,10 @@ setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalSta
 setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks .trk'),function(bx){var hb=bx.querySelector('.th b');if(!hb||hb.textContent!=='Vocals')return;var th=bx.querySelector('.th'),has=false;
 [].forEach.call(th.querySelectorAll('button'),function(b){var t=b.textContent;if(t==='Full booth page')b.style.display='none';else if(t==='Record voice'||t==='Record'||t==='Stop'){has=true;b.style.display=''}});
 if(!has){var nb=document.createElement('button');nb.className='sm';nb.textContent='Record';nb.onclick=function(){var r=document.getElementById('rec');if(r)r.click()};th.appendChild(nb)}})}catch(e){}},700);
+/* pressing Record: keep the sound running (phones pause it when the mic opens) and play the vocal take with the other tracks */
+var wasRecV=false;
+setInterval(function(){try{var rb=document.getElementById('rec');var on=!!(rb&&/^Stop/.test(rb.textContent));
+if(on&&ctx&&ctx.state!=='running')ctx.resume();
+if(on!==wasRecV){wasRecV=on;if(on&&!running){setTimeout(function(){try{if(ctx&&ctx.state!=='running')ctx.resume();vocalStart()}catch(e){}},400)}else if(!on&&!running)vocalStop()}}catch(e){}},300);
+setInterval(function(){try{if(ctx&&ctx.state==='suspended'&&role!=='watch'&&(running||wasRecV))ctx.resume()}catch(e){}},500);
 })();
