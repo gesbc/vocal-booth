@@ -32,7 +32,7 @@ function demu(b){var s=b&128?-1:1,y=(b&127)/127;return s*(Math.pow(256,y)-1)/255
 function tapMic(st){try{if(st.__fgTap)return;st.__fgTap=1;
 var AC=window.AudioContext||window.webkitAudioContext,vc=new AC(),src=vc.createMediaStreamSource(st),pr=vc.createScriptProcessor(4096,1,1),f=Math.max(1,Math.round(vc.sampleRate/11025)),sr=Math.round(vc.sampleRate/f),acc=[],zg=vc.createGain();zg.gain.value=0;
 pr.onaudioprocess=function(e){if(!st.active){try{pr.disconnect();src.disconnect();vc.close()}catch(x){}return}
-if(role==='watch')return;var d=e.inputBuffer.getChannelData(0),i,k;
+if(role==='watch')return;var d=e.inputBuffer.getChannelData(0),i,k;try{var pk1=0;for(i=0;i<d.length;i+=16){var a1=Math.abs(d[i]);if(a1>pk1)pk1=a1}liveP(pk1)}catch(x){}
 for(i=0;i+f<=d.length;i+=f){var s=0;for(k=0;k<f;k++)s+=d[i+k];acc.push(mu(s/f))}
 if(acc.length>=2200){var u=new Uint8Array(acc);acc=[];var o='';for(i=0;i<u.length;i+=4096)o+=String.fromCharCode.apply(null,u.subarray(i,i+4096));pub('voice',JSON.stringify({q:++vseq,r:sr,d:btoa(o)}))}};
 src.connect(pr);pr.connect(zg);zg.connect(vc.destination);if(vc.state!=='running')vc.resume()}catch(e){}}
@@ -41,6 +41,7 @@ if(md&&md.getUserMedia){var g0=md.getUserMedia.bind(md);md.getUserMedia=function
 function gotVoice(m){var o;try{o=JSON.parse(m)}catch(e){return}if(vseen[o.q])return;vseen[o.q]=1;delete vseen[o.q-60];
 try{unlock();if(!ctx||ctx.state!=='running')return;var s=atob(o.d),n=s.length,b=ctx.createBuffer(1,n,o.r),ch=b.getChannelData(0),i;
 for(i=0;i<n;i++)ch[i]=demu(s.charCodeAt(i));
+for(var q0=0;q0+1024<=n;q0+=1024){var pk0=0;for(var q1=0;q1<1024;q1+=8){var a0=Math.abs(ch[q0+q1]);if(a0>pk0)pk0=a0}liveP(pk0)}
 var src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);var t=ctx.currentTime;if(vnext<t+0.05||vnext>t+1.5)vnext=t+0.35;src.start(vnext);vnext+=n/o.r}catch(e){}}
 /* ---- live mix: everything the player's studio plays (every instrument, module, pad, tape, radio) goes to every watcher ---- */
 var mseq=0,mseen={},mnext=0,mixAt=0,mg0=null,mxT=0;
@@ -145,7 +146,7 @@ var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.n
 var vUrl='',vBuf=null;
 function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
 if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
-v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>';
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span><button id="fgvx" class="sm" style="margin-left:auto">Clear</button></div><canvas id="fgvl" width="600" height="40" style="width:100%;height:40px;display:block;margin-top:4px;border-radius:10px;background:rgba(0,0,0,.2)"></canvas><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>';
 v.querySelector('#fgvx').onclick=function(){clearVox(0)}}
 if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
 function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
@@ -158,6 +159,11 @@ for(x=0;x<cv.width;x++){m=0;for(i=0;i<st;i+=Math.max(1,st>>4)){var q=Math.abs(d[
 document.getElementById('fgvs').textContent='vocal take '+vBuf.duration.toFixed(1)+' s'}
 else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
 setInterval(paintVox,1000);
+/* live vocal line: a moving pink line that follows the voice while someone sings, on both pages */
+var vpk=[],vdirty=0;
+function liveP(p){vpk.push(Math.min(1,p*4));if(vpk.length>300)vpk.shift();vdirty=1}
+setInterval(function(){try{if(!vdirty)return;vdirty=0;var v=vbox();if(!v)return;var cv=v.querySelector('#fgvl');if(!cv)return;var g=cv.getContext('2d'),h=cv.height,x;g.clearRect(0,0,cv.width,h);g.fillStyle='#ff6ec7';
+for(x=0;x<vpk.length;x++){var m=Math.max(1,vpk[x]*h*.95);g.fillRect(x*2,(h-m)/2,1.5,m)}}catch(e){}},80);
 var wasRun=false,vSrc=null;
 function vocalStop(){try{if(vSrc){vSrc.stop();vSrc=null}var a=document.getElementById('fgva');if(a)a.pause()}catch(e){}}
 function vst(t){var s=document.getElementById('fgvs');if(s)s.textContent=t}
