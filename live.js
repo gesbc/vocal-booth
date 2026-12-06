@@ -3,14 +3,16 @@
    Same file for the Wix embed and the GitHub page. */
 (function(){
 if(window.__fgLive)return;window.__fgLive=1;
-var BASE='fogyglow/studio/v33/',posT0=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
+var BASE='fogyglow/studio/v33/',posT0=0,lastOpA=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
 var bn=document.createElement('div');
 bn.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.75);border:1px solid #ff8a00;color:#ff8a00;font-size:12px;cursor:pointer';
 bn.textContent='connecting...';document.body.appendChild(bn);
 var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
-document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){myAct=Date.now();become('op')}},true);
+function actNow(){if(role==='op')myAct=Date.now()}
+document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(Date.now()-lastOpA>120000||Date.now()-opSeen>7000){myAct=Date.now();become('op')}}else if(role==='op')myAct=Date.now()},true);
+['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
 document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault();pub('cmd','go')}},true);
 function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
 function unlock(){try{if(!ctx)setupAudio();if(ctx.state!=='running')ctx.resume();fixAudio()}catch(e){}}
@@ -116,7 +118,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId)return;lastOpA=o.a||0;
 if(role==='op'){if((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId)){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
