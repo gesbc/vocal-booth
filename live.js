@@ -4,7 +4,7 @@
 (function(){
 if(window.__fgLive)return;window.__fgLive=1;
 /* v42: the player is the DEVICE, not the page. Every page on this device shares one id, so going to another page keeps the board. */
-var pageId=Math.random().toString(36).slice(2,8),sameDev=0;
+var pageId=Math.random().toString(36).slice(2,8),sameDev=0,curName='',watchName='';try{curName=localStorage.getItem('fgName')||''}catch(e){}
 try{var sd=localStorage.getItem('fgDev');if(!sd){sd=myId;localStorage.setItem('fgDev',sd)}myId=sd}catch(e){}
 function recentOp(){try{return Date.now()-(+localStorage.getItem('fgOpT')||0)<300000}catch(e){return false}}
 var BASE='fogyglow/studio/v33/',posT0=0,lastOpA=0,role='?',opSeen=0,rawState='',lastTr='',lastPub='',lastPubT=0,cs=[],sent=[],sentMX=null,asm={},lastKeyTi=null,myAct=0,holdPub=0,doneTk={},pend={},lastRec='';
@@ -37,9 +37,16 @@ document.body.appendChild(ov);
 var gb=document.createElement('div');gb.textContent='Goodbye';
 gb.style.cssText='position:fixed;right:10px;bottom:8px;z-index:9998;display:none;cursor:pointer;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;padding:6px;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .22s linear infinite';
 gb.onclick=function(e){e.stopPropagation();bye()};document.body.appendChild(gb);
+/* v46: the player types a name or a letter; everyone sees who is playing */
+var nm=document.createElement('div');nm.style.cssText='position:fixed;left:10px;bottom:8px;z-index:9998;display:none;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;color:#ff8a00';
+var ni=document.createElement('input');ni.type='text';ni.maxLength=12;ni.placeholder='your name or letter';ni.value=curName;ni.style.cssText='width:130px;font:inherit;color:#ff8a00;background:rgba(0,0,0,.55);border:1px solid #ff8a00;border-radius:8px;padding:4px 8px;display:none';
+var nt=document.createElement('span');nt.style.cssText='display:none';
+['keydown','keyup','keypress'].forEach(function(ev){ni.addEventListener(ev,function(e){e.stopPropagation()})});
+ni.oninput=function(){curName=ni.value.slice(0,12);try{localStorage.setItem('fgName',curName)}catch(e){}};
+nm.appendChild(ni);nm.appendChild(nt);document.body.appendChild(nm);
 function bye(){try{try{localStorage.removeItem('fgOpT')}catch(x){}ov.style.display='none';newSession();pub('cmd','bye');pub('op','',true);window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
 
-setInterval(function(){try{gb.style.display=role==='op'?'block':'none';if(role!=='op'){lastTouch=0;ov.style.display='none';return}
+setInterval(function(){try{gb.style.display=role==='op'?'block':'none';try{ni.style.display=role==='op'?'inline-block':'none';nt.style.display=role==='watch'&&watchName?'inline':'none';nt.textContent='playing: '+watchName;nm.style.display=(role==='op'||(role==='watch'&&watchName))?'block':'none'}catch(x){}if(role!=='op'){lastTouch=0;ov.style.display='none';return}
 if(!lastTouch)lastTouch=Date.now();try{var rbs=document.querySelectorAll('#tracks .trk .th button'),rnow=false;for(var ri=0;ri<rbs.length;ri++){if(/^Stop/.test(rbs[ri].textContent)){rnow=true;break}}if(rnow)lastTouch=Date.now()}catch(x){}var idle=Date.now()-lastTouch;
 if(idle>=T2){bye();return}
 if(idle>=T1){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math.max(0,Math.ceil((T2-idle)/1000))}else ov.style.display='none'}catch(e){}},300);
@@ -97,7 +104,7 @@ function mixGate(){try{if(typeof master==='undefined'||!master||!master.gain)ret
 if(role==='watch'){if(mg0===null)mg0=master.gain.value;master.gain.value=0}
 else if(mg0!==null){master.gain.value=mg0;mg0=null}}catch(e){}}
 setInterval(function(){if(role!=='watch')tapMaster();mixGate()},400);
-function pub(t,m,r){if(t==='op'){try{var oo=JSON.parse(m);oo.p=pageId;m=JSON.stringify(oo);localStorage.setItem('fgOpT',Date.now())}catch(e){}}cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
+function pub(t,m,r){if(t==='op'){try{var oo=JSON.parse(m);oo.p=pageId;oo.n=curName;m=JSON.stringify(oo);localStorage.setItem('fgOpT',Date.now())}catch(e){}}cs.forEach(function(c){if(c.connected){try{c.publish(BASE+t,m,{retain:!!r})}catch(e){}}})}
 /* ---- state ---- */
 function modOf(t){if(t.k!=='mod'||!t.mod)return null;var P=t.mod;return {n:P.n,mods:P.mods.map(function(m){return {id:m.id,p:m.p}}),cables:P.cables.map(function(c){return {f:c.f,t:c.t,c:c.c}})}}
 function snap(){try{return JSON.stringify({run:!!running,tr:TR.map(function(t){return {k:t.k,sel:t.sel,vol:t.vol,mut:t.mut,solo:t.solo||0,pan:t.pan||0,pat:t.pat,tk:t.take?1:0,mod:modOf(t)}}),mx:MX&&MX.take?1:0})}catch(e){lastErr='snap '+e.message;return lastPub}}
@@ -153,7 +160,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t&&Date.now()-o.t>900000)return;if(o.t&&performance.now()<5000&&Date.now()-o.t>30000)return;if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t&&Date.now()-o.t>900000)return;if(o.t&&performance.now()<5000&&Date.now()-o.t>30000)return;if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;watchName=o.n||'';
 if(role==='op'){if(Date.now()-(window.__fgOpSince||0)<8000&&((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId))){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
