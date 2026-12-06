@@ -144,7 +144,7 @@ var s=snap();if(s!==lastPub||Date.now()-lastPubT>3000){lastPub=s;lastPubT=Date.n
 var vUrl='',vBuf=null;
 function vbox(){var tr=document.getElementById('tracks');if(!tr)return null;var v=document.getElementById('fgvox');
 if(!v){v=document.createElement('div');v.id='fgvox';v.className='trk';v.style.cssText='grid-column:2;--ac:#ff6ec7;padding:8px';
-v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" controls style="width:100%;margin-top:6px"></audio>'}
+v.innerHTML='<div class="th"><b style="color:#ff6ec7">Vocal take</b><span id="fgvs" style="font-size:11px;color:#9cf">waiting for a vocal recording</span></div><canvas id="fgvc" width="600" height="60" style="width:100%;height:60px;display:block;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)"></canvas><audio id="fgva" style="display:none"></audio>'}
 if(tr.firstChild!==v)tr.insertBefore(v,tr.firstChild);return v}
 function showVox(url,buf){vUrl=url;vBuf=buf;paintVox()}
 function paintVox(){try{var v=vbox();if(!v||!vUrl)return;var a=v.querySelector('audio');
@@ -156,4 +156,7 @@ for(x=0;x<cv.width;x++){m=0;for(i=0;i<st;i+=Math.max(1,st>>4)){var q=Math.abs(d[
 document.getElementById('fgvs').textContent='vocal take '+vBuf.duration.toFixed(1)+' s'}
 else document.getElementById('fgvs').textContent='vocal take'}catch(e){}}
 setInterval(paintVox,1000);
+var wasRun=false;
+setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;var a=document.getElementById('fgva');if(a&&a.src){if(r){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}else a.pause()}}}catch(e){}},150);
+setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'||b.textContent==='Mic: off')b.style.display='none'})}catch(e){}},700);
 })();
