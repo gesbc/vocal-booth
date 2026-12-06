@@ -18,7 +18,7 @@ try{render();applyAll();if(typeof drawTL==='function')drawTL()}catch(e){}
 clearVox(1)}catch(e){lastErr='wipe '+e.message}}
 function newSession(){try{wipeLocal();
 for(var j=0;j<160;j++){for(var ti=0;ti<5;ti++)pub('tk/'+ti+'/'+j,'',true);pub('tk/m/'+j,'',true)}
-clearVox(0);lastPub='';pub('state','',true)}catch(e){lastErr='new '+e.message}}
+clearVox(0);lastPub='';pub('state','',true);try{vv={vol:1,mut:0,pan:0};applyVv();pubVv()}catch(x){}}catch(e){lastErr='new '+e.message}}
 try{if(sessionStorage.getItem('fgIdle')){sessionStorage.removeItem('fgIdle');window.__fgIdle=1}}catch(e){}
 function rl(){try{sessionStorage.setItem('fgIdle','1')}catch(e){}setTimeout(function(){location.reload()},900)}
 var T1=110000,T2=120000,opT=0;try{if(/cdtest/.test(location.hash)){T1=5000;T2=15000}}catch(e){}
@@ -234,7 +234,7 @@ var v=document.getElementById('fgvox');if(v){v.removeAttribute('data-d');var a=v
 var p=document.getElementById('play'),d=document.getElementById('dl');if(p){try{p.pause()}catch(e){}p.removeAttribute('src');p.style.display='none'}if(d)d.style.display='none';
 lastRec='';vst('cleared: no vocal yet');
 if(!remote){for(var j=0;j<160;j++)pub('tk/r/'+j,'',true);pub('cmd','clearvox')}}catch(e){}}
-function vocalStart(){vocalStop();try{if(window.VK&&window.VK.style.display==='block'){vst('vocal plays with Play all');return}if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vchain();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(vG||ctx.destination);applyVv();vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
+function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx.resume();vchain();vSrc=ctx.createBufferSource();vSrc.buffer=vBuf;vSrc.connect(vG||ctx.destination);applyVv();vSrc.onended=function(){vst('vocal take '+vBuf.duration.toFixed(1)+' s | finished')};vSrc.start(0);vst('PLAYING vocal take '+vBuf.duration.toFixed(1)+' s | sound '+ctx.state);return}
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
 setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop();if(role==='op')pub('pos',JSON.stringify({run:r,t0:Date.now()}),true)}}catch(e){}},100);
@@ -246,5 +246,13 @@ var wasRecV=false;
 setInterval(function(){try{var rb=document.getElementById('rec');var on=!!(rb&&/^Stop/.test(rb.textContent));
 if(on&&ctx&&ctx.state!=='running')ctx.resume();
 if(on!==wasRecV){wasRecV=on;if(on&&!running){setTimeout(function(){try{if(ctx&&ctx.state!=='running')ctx.resume();vocalStart()}catch(e){}},400)}else if(!on&&!running)vocalStop()}}catch(e){}},300);
-setInterval(function(){try{if(ctx&&ctx.state==='suspended'&&role!=='watch'&&(running||wasRecV))ctx.resume()}catch(e){}},500);
+/* Play all stops itself after the longest instrument take; with only a vocal that was 0.3 s. Keep it running for the vocal's whole length. */
+var st00=window.setTimeout,goFlag=0;
+window.setTimeout=function(fn,ms){var a=arguments;if(goFlag&&typeof ms==='number'&&ms>=300&&ms<1000000){goFlag=0;try{var vd=vBuf?vBuf.duration*1000+400:0;if(vd>ms){a=[].slice.call(arguments);a[1]=vd}}catch(e){}}return st00.apply(window,a)};
+document.addEventListener('click',function(e){var g=document.getElementById('go');if(g&&(e.target===g||g.contains(e.target))){if(!running){goFlag=1;st00(function(){goFlag=0},0);goAt=Date.now()}else{goAt=0;forced=0}}},true);
+/* If the studio stops Play all early (nothing but a vocal loaded), hold it on until the vocal ends. */
+var goAt=0,forced=0;
+setInterval(function(){try{var g=document.getElementById('go');if(!g||!vBuf||!goAt)return;var end=goAt+vBuf.duration*1000+1400;
+if(Date.now()<end){if(!running){running=true;forced=1;g.textContent='Stop'}}
+else{if(forced&&running){running=false;forced=0;try{stopTakes()}catch(e){}g.textContent='Play all'}forced=0;goAt=0}}catch(e){}},100);
 })();
