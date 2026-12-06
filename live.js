@@ -170,5 +170,5 @@ function vocalStart(){vocalStop();try{if(vBuf&&ctx){if(ctx.state!=='running')ctx
 vst('no vocal yet: tap Record at the top, sing, tap stop, wait 20 s');
 var a=document.getElementById('fgva');if(a&&a.src){a.currentTime=0;var pp=a.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){vst('vocal error '+e.message)}}
 setInterval(function(){try{var r=!!running;if(r!==wasRun){wasRun=r;if(r)vocalStart();else vocalStop()}}catch(e){}},100);
-setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'||b.textContent==='Mic: off')b.style.display='none'})}catch(e){}},700);
+setInterval(function(){try{[].forEach.call(document.querySelectorAll('#tracks button'),function(b){if(b.textContent==='Record voice'&&b.style.display==='none')b.style.display=''})}catch(e){}},700);
 })();
