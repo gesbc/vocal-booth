@@ -33,16 +33,20 @@ ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;disp
 var sk=document.createElement('style');sk.textContent='@keyframes fgsh{0%{transform:translate(0,0) rotate(0)}10%{transform:translate(-1.4vmin,.8vmin) rotate(-1.6deg)}20%{transform:translate(1.2vmin,-1vmin) rotate(1.4deg)}30%{transform:translate(-.8vmin,-1.2vmin) rotate(-.8deg)}40%{transform:translate(1.6vmin,.6vmin) rotate(1.8deg)}50%{transform:translate(-1.2vmin,1vmin) rotate(-1.4deg)}60%{transform:translate(.8vmin,-.6vmin) rotate(1deg)}70%{transform:translate(-1.6vmin,-.4vmin) rotate(-1.8deg)}80%{transform:translate(1vmin,1.2vmin) rotate(.8deg)}90%{transform:translate(-.6vmin,-1vmin) rotate(-1deg)}100%{transform:translate(0,0) rotate(0)}}';document.head.appendChild(sk);
 ov.innerHTML='<div id="fgcd" style="position:absolute;left:0;right:0;top:50%;margin-top:-28vmin;font-size:56vmin;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;filter:blur(.25vmin) contrast(1.4);text-shadow:.5vmin .3vmin 0 rgba(0,0,0,.55),-.4vmin -.3vmin 0 rgba(255,255,255,.35),0 0 1.4vmin rgba(255,255,255,.55);-webkit-text-stroke:.35vmin rgba(0,0,0,.6);animation:fgsh .22s linear infinite">10</div>';
 document.body.appendChild(ov);
-function bye(){try{try{localStorage.removeItem('fgOpT')}catch(x){}ov.style.display='none';newSession();pub('cmd','bye');window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
+/* v45: tiny Goodbye on the board, same look as the countdown (shaky black blurred type). Only the player sees it. */
+var gb=document.createElement('div');gb.textContent='Goodbye';
+gb.style.cssText='position:fixed;right:10px;bottom:8px;z-index:9998;display:none;cursor:pointer;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;padding:6px;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .22s linear infinite';
+gb.onclick=function(e){e.stopPropagation();bye()};document.body.appendChild(gb);
+function bye(){try{try{localStorage.removeItem('fgOpT')}catch(x){}ov.style.display='none';newSession();pub('cmd','bye');pub('op','',true);window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
 
-setInterval(function(){try{if(role!=='op'){lastTouch=0;ov.style.display='none';return}
+setInterval(function(){try{gb.style.display=role==='op'?'block':'none';if(role!=='op'){lastTouch=0;ov.style.display='none';return}
 if(!lastTouch)lastTouch=Date.now();try{var rbs=document.querySelectorAll('#tracks .trk .th button'),rnow=false;for(var ri=0;ri<rbs.length;ri++){if(/^Stop/.test(rbs[ri].textContent)){rnow=true;break}}if(rnow)lastTouch=Date.now()}catch(x){}var idle=Date.now()-lastTouch;
 if(idle>=T2){bye();return}
 if(idle>=T1){ov.style.display='block';ov.querySelector('#fgcd').textContent=Math.max(0,Math.ceil((T2-idle)/1000))}else ov.style.display='none'}catch(e){}},300);
 function backHere(){try{if(document.visibilityState==='hidden')return;if(role==='watch'&&Date.now()-sameDev<6000){adopt();myAct=Date.now();lastTouch=Date.now();become('op')}}catch(x){}}
 document.addEventListener('visibilitychange',backHere);window.addEventListener('focus',backHere);window.addEventListener('pageshow',backHere);
 function actNow(){if(role==='op'){myAct=lastTouch=Date.now()}}
-document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if(Date.now()-opSeen>150000){window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')}}else if(role==='op'){if(ov.style.display==='block'&&ov.contains(e.target)&&e.target.id==='fgbye')return;myAct=lastTouch=Date.now()}},true);
+document.addEventListener('pointerdown',function(e){if(e.target===bn)return;if(role==='watch'){if((opSeen>0&&Date.now()-opSeen>900000)||(opSeen===0&&window.__fgIdle)){window.__fgIdle=0;newSession();pub('cmd','new:'+myId);myAct=lastTouch=Date.now();become('op')}}else if(role==='op'){if(ov.style.display==='block'&&ov.contains(e.target)&&e.target.id==='fgbye')return;myAct=lastTouch=Date.now()}},true);
 ['keydown','touchstart','input','wheel'].forEach(function(ev){document.addEventListener(ev,actNow,{capture:true,passive:true})});
 document.addEventListener('click',function(e){var g=document.getElementById('go');if(role==='watch'&&!window.__fgA&&g&&(e.target===g||g.contains(e.target))){e.stopImmediatePropagation();e.preventDefault()}},true);
 function fixAudio(){try{if(!ctx)return;TR.forEach(function(t){if(!t.g&&typeof mkGain==='function')mkGain(t)});if(typeof KIT!=='undefined'&&!KIT.kick&&typeof loadKit==='function'&&!window.__fgKitT){window.__fgKitT=1;loadKit();setTimeout(function(){window.__fgKitT=0},8000)}}catch(e){}}
@@ -117,7 +121,7 @@ function become(r){role=r;if(r==='op')window.__fgOpSince=Date.now();document.bod
 bn.textContent=r==='op'?'PLAYING':'WATCHING';
 if(r==='watch')unlock();
 if(r==='op'){try{if(mg0!==null&&master&&master.gain){master.gain.value=mg0;mg0=null}}catch(e){}}
-if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))}
+if(r==='op'){TR.forEach(function(t,i){sent[i]=t.take});sentMX=MX&&MX.take;pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)}
 if(r==='watch'&&rawState)apply(rawState)}
 /* ---- piano and drum keys ---- */
 var kn0=window.keyNote;
@@ -149,7 +153,7 @@ if(a.ti==='m'){MX.take=b;sentMX=b;MX.pk=null;if(typeof renderMixer==='function')
 else{var t=TR[a.ti];if(t){t.take=b;sent[a.ti]=b;t.pk=null;render();applyAll();showPn()}else pend[a.ti]=b}}).catch(function(){})}catch(e){}}
 /* ---- messages ---- */
 function onMsg(t,m){rx[t]=(rx[t]||0)+1;
-if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
+if(t==='op'){var o;try{o=JSON.parse(m)}catch(e){return}if(o.t&&Date.now()-o.t>900000)return;if(o.id===myId){if(o.p===pageId)return;sameDev=Date.now();if(role==='op'){if((o.a||0)>myAct)become('watch')}else{adopt();myAct=Math.max(myAct,o.a||0)+1;become('op')}return}lastOpA=o.a||0;
 if(role==='op'){if(Date.now()-(window.__fgOpSince||0)<8000&&((o.a||0)>myAct||((o.a||0)===myAct&&o.id<myId))){opSeen=Date.now();become('watch')}return}
 opSeen=Date.now();if(role!=='watch')become('watch')}
 else if(t==='state'){rawState=m;stAt=Date.now();if(role==='watch')apply(m)}
@@ -173,8 +177,8 @@ c.on('message',function(t,m){onMsg(t.slice(BASE.length),m.toString())})}catch(e)
 function adopt(){if(!rawState||window.__fgAd)return;window.__fgAd=1;holdPub=Date.now()+2500;try{var o=JSON.parse(rawState);o.run=!!running;apply(JSON.stringify(o))}catch(e){lastErr='adopt '+e.message}}
 setTimeout(function(){if(role==='?'){if(window.__fgIdle){become('watch')}else if(recentOp()){adopt();become('op')}else if(rawState&&Date.now()-opT>T2){newSession();become('op')}else{adopt();become('op')}}},3500);
 setInterval(function(){
-if(role==='watch'&&Date.now()-opSeen>150000&&!window.__fgIdle){adopt();become('op')}
-else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}))},1000);
+if(role==='watch'&&opSeen>0&&Date.now()-opSeen>900000&&!window.__fgIdle){adopt();become('op')}
+else if(role==='op')pub('op',JSON.stringify({id:myId,t:Date.now(),a:myAct}),true)},1000);
 setInterval(function(){try{var pl=document.getElementById('play');if(pl&&pl.src&&pl.src.indexOf('blob:')===0&&pl.src!==lastRec){lastRec=pl.src;var mine=pl.src;if(!ctx)setupAudio();vst('new recording found, reading it...');fetch(mine).then(function(r){return r.arrayBuffer()}).then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){sendVocal(mine,b)}).catch(function(e){lastErr='rec '+e.message;vst('could not read the recording: '+e.message)})}}catch(e){}},1000);
 setInterval(function(){if(role!=='op'||Date.now()<holdPub)return;
 TR.forEach(function(t,i){if(t.take&&t.take!==sent[i]){sent[i]=t.take;sendTake(i,t.take)}if(!t.take)sent[i]=null});
