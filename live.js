@@ -15,8 +15,10 @@ var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
 /* v62: while you are not the player, nothing on the board can be touched at all (sliders, knobs, keys, selects). Only the name box works. Starts locked until the page knows it is the player. */
-var lk=document.createElement('style');lk.textContent='body.fgw *{pointer-events:none!important}body.fgw #fgname{pointer-events:auto!important}body.fgw #fgbye{pointer-events:auto!important}body:not(.fgw) #fgname{pointer-events:none!important}';document.head.appendChild(lk);
+var lk=document.createElement('style');lk.textContent='body.fgw *{pointer-events:none!important}body.fgw #fgname{pointer-events:auto!important}body.fgw #fgbye,body.fgw #fgnt{pointer-events:auto!important}body:not(.fgw) #fgname{pointer-events:none!important}body.fgw #fgnt{cursor:pointer}';document.head.appendChild(lk);
 try{document.body.classList.add('fgw')}catch(e){}
+/* v71: when the studio is shown inside the vocal booth page, keep the board long ways (stacked) */
+try{var inBooth=false;try{inBooth=(window.parent!==window&&!!window.parent.document)}catch(x){inBooth=false}if(inBooth){var lw=document.createElement('style');lw.textContent='#tracks{display:flex!important;flex-direction:column!important}#tracks .trk{grid-column:auto!important}#tracks .trk.modt{order:-1;height:460px;overflow:auto;-webkit-overflow-scrolling:touch;display:block!important;grid-row:auto!important}#tracks .trk.modt .strip.mini{display:none}#tracks .trk.modt .rack .mrow{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}';document.head.appendChild(lw)}}catch(e){}
 function wipeLocal(){try{if(running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}
 while(TR.length){var x=TR.pop();if(x.g){try{x.g.disconnect()}catch(e){}}}
 ['drums','piano','bass','pad','mod'].forEach(function(k){addTrack(k,false)});
@@ -48,6 +50,8 @@ var psy=document.createElement('style');psy.textContent='@keyframes fgsh2{0%{tra
 var nm=document.createElement('div');nm.style.cssText='display:none;margin-left:10px;vertical-align:middle';
 var ni=document.createElement('input');ni.id='fgname';ni.type='text';ni.maxLength=12;ni.placeholder='your name or letter';ni.value=curName;ni.style.cssText='width:190px;background:transparent;border:0;border-bottom:1px solid rgba(180,77,255,.6);outline:0;padding:6px;display:none;caret-color:#c77dff;'+PU;
 var nt=document.createElement('span');nt.style.cssText='display:none;'+PU;
+/* v72: in the other room the player taps the purple name, types the same name once, and the board moves there. No box is open on any screen. */
+nt.id='fgnt';nt.onclick=function(e){e.stopPropagation();if(role!=='watch'||!watchName)return;var q='';try{q=(window.prompt('Type the player name to play here')||'').trim()}catch(x){}if(q&&q.toLowerCase()===watchName.toLowerCase()){ni.value=q;tryCont()}};
 ['keydown','keyup','keypress'].forEach(function(ev){ni.addEventListener(ev,function(e){e.stopPropagation()})});
 ni.oninput=function(){if(role==='op'){curName=ni.value.slice(0,12);try{localStorage.setItem('fgName',curName)}catch(e){}if(!curName){bye()}}};
 /* v52: travel between rooms. Type the player's name on the other page to carry on with the board. */
@@ -56,7 +60,7 @@ ni.addEventListener('keydown',function(e){if(e.key==='Enter')tryCont()});ni.addE
 nm.appendChild(ni);nm.appendChild(nt);nm.appendChild(gb);var wt0=document.getElementById('watch');if(wt0&&wt0.parentNode)wt0.parentNode.insertBefore(nm,wt0.nextSibling);else document.body.appendChild(nm);nm.style.whiteSpace='nowrap';nm.style.display='inline-block';
 function bye(){try{try{localStorage.removeItem('fgOpT');localStorage.removeItem('fgName');localStorage.setItem('fgOutT',Date.now())}catch(x){}curName='';role='watch';ov.style.display='none';gb.style.display='none';ni.value='';newSession();pub('cmd','bye');pub('op',JSON.stringify({id:'free',t:Date.now(),released:1}),true);window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
 
-setInterval(function(){try{gb.style.display=role==='op'?'inline-block':'none';try{var openBox=(role==='watch'&&!watchName);ni.style.display=openBox?'inline-block':'none';ni.readOnly=!openBox;ni.style.pointerEvents=openBox?'auto':'none';ni.placeholder='type your name + Enter to play';nt.style.display=(role==='op'||watchName)?'inline-block':'none';nt.textContent=role==='op'?curName:(watchName?'playing: '+watchName:'');nm.style.display='inline-block'}catch(x){}if(role!=='op'){lastTouch=0;ov.style.display=(Date.now()-cdSeen<2500)?'block':'none';return}
+setInterval(function(){try{gb.style.display=role==='op'?'inline-block':'none';try{var openBox=(role==='watch'&&!watchName);ni.style.setProperty('display',openBox?'inline-block':'none','important');ni.readOnly=!openBox;ni.style.pointerEvents=openBox?'auto':'none';ni.placeholder='type your name + Enter to play';nt.style.display=(role==='op'||watchName)?'inline-block':'none';nt.textContent=role==='op'?curName:(watchName?'playing: '+watchName:'');nt.style.cursor=(role==='watch'&&watchName)?'pointer':'default';nm.style.display='inline-block'}catch(x){}if(role!=='op'){lastTouch=0;ov.style.display=(Date.now()-cdSeen<2500)?'block':'none';return}
 if(!lastTouch)lastTouch=Date.now();try{var rbs=document.querySelectorAll('#tracks .trk .th button'),rnow=false;for(var ri=0;ri<rbs.length;ri++){if(/^Stop/.test(rbs[ri].textContent)){rnow=true;break}}if(rnow)lastTouch=Date.now()}catch(x){}var idle=Date.now()-lastTouch;
 if(idle>=T2){bye();return}
 if(idle>=T1){var cdn=Math.max(0,Math.ceil((T2-idle)/1000));ov.style.display='block';ov.querySelector('#fgcd').textContent=cdn;if(String(cdn)!==lastCd){lastCd=String(cdn);pub('cmd','cd:'+cdn)}}else{ov.style.display='none';lastCd=''}}catch(e){}},300);
@@ -211,7 +215,7 @@ setInterval(hearAuto,500);
 ['touchstart','touchmove','touchend','pointerdown','pointerup','mousedown','click','keydown','wheel','scroll'].forEach(function(ev){window.addEventListener(ev,hearAuto,{capture:true,passive:true})});
 /* ---- v35: a watcher cannot touch the board; only the Take over button gives it control ---- */
 ['click','pointerdown','mousedown','mouseup','touchstart','touchend','keydown','keyup','input','change'].forEach(function(ev){document.addEventListener(ev,function(e){
-if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgname,#fgbye'))return;
+if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgname,#fgbye,#fgnt'))return;
 if(ev==='touchend'||ev==='touchmove'||ev==='touchstart'){if(e.touches&&e.touches.length>=2)return;if(ev==='touchend')return;if(t&&t.closest&&!t.closest('button,input,select,canvas,.kn,.jack,.wk,.bk,label,[data-j],.trk'))return}
 e.stopImmediatePropagation()},true)});
 /* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
