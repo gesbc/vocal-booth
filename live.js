@@ -14,6 +14,9 @@ bn.textContent='connecting...';document.body.appendChild(bn);try{if(/debug/.test
 var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
+/* v62: while you are not the player, nothing on the board can be touched at all (sliders, knobs, keys, selects). Only the name box works. Starts locked until the page knows it is the player. */
+var lk=document.createElement('style');lk.textContent='body.fgw *{pointer-events:none!important}body.fgw #fgname{pointer-events:auto!important}';document.head.appendChild(lk);
+try{document.body.classList.add('fgw')}catch(e){}
 function wipeLocal(){try{if(running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}
 while(TR.length){var x=TR.pop();if(x.g){try{x.g.disconnect()}catch(e){}}}
 ['drums','piano','bass','pad','mod'].forEach(function(k){addTrack(k,false)});
