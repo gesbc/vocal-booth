@@ -173,7 +173,7 @@ html,body{overflow-x:auto!important;touch-action:pan-x pan-y;-webkit-text-size-a
 </style></head><body>
 <canvas id="stars"></canvas>
 <div id="ui">
-<div class="top"><span id="brand">FOGYGLOW STUDIO v60</span><button id="go">Play all</button><span id="bpm">96 BPM</span><canvas id="meter" width="120" height="14"></canvas><span id="clock" style="display:none"></span><span id="watch"></span></div>
+<div class="top"><span id="brand">FOGYGLOW STUDIO v61</span><button id="go">Play all</button><span id="bpm">96 BPM</span><canvas id="meter" width="120" height="14"></canvas><span id="clock" style="display:none"></span><span id="watch"></span></div>
 <div class="box" id="rect"><div class="th"><b>Recording track</b><button id="rec">Record</button><button id="mic" style="display:none">Mic: off</button></div>
 <audio id="play" controls style="display:none;width:100%;margin-top:6px"></audio><a id="dl" style="display:none;color:#7cf">Download take</a></div>
 <div id="main"><div id="tracks"></div></div>
@@ -722,4 +722,4 @@ bt('Back to studio',function(){ov.style.display='none'});ov.appendChild(st);docu
 g.addEventListener('click',function(){if(S){try{S.stop()}catch(e){}S=null}if(PB&&ctx&&running){S=ctx.createBufferSource();S.buffer=PB;var q=ctx.createGain();q.gain.value=PB.k||1;S.connect(q);q.connect(master);S.start()}});
 })();
 addTrack('drums',false);addTrack('piano',false);addTrack('bass',false);addTrack('pad',false);addTrack('mod',false);drawTL();
-</script><script src="https://gesbc.github.io/vocal-booth/tape.js?v=2"></script><script src="https://gesbc.github.io/vocal-booth/mp3dl.js?v=1"></script><script src="https://gesbc.github.io/vocal-booth/live.js?v=60"></script></body></html>
+</script><script src="https://gesbc.github.io/vocal-booth/tape.js?v=2"></script><script src="https://gesbc.github.io/vocal-booth/mp3dl.js?v=1"></script><script src="https://gesbc.github.io/vocal-booth/live.js?v=61"></script></body></html>
