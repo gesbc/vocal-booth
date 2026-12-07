@@ -15,7 +15,7 @@ var sy=document.createElement('style');
 sy.textContent='body.fgw #go{pointer-events:auto}#rect{padding:2px 6px!important;margin-top:4px!important;background:transparent!important;border:0!important;box-shadow:none!important}#rect .th{font-size:9px!important;gap:4px!important}#rect .th b{font-size:9px!important}#rec,#mic{padding:3px 10px!important;font-size:10px!important}#play{height:22px!important;width:190px!important;max-width:60%!important;margin-top:2px!important;opacity:.4!important;background:transparent!important}#dl{font-size:10px!important;opacity:.6}#fgva{height:22px!important;width:190px!important;opacity:.4!important}';
 document.head.appendChild(sy);
 /* v62: while you are not the player, nothing on the board can be touched at all (sliders, knobs, keys, selects). Only the name box works. Starts locked until the page knows it is the player. */
-var lk=document.createElement('style');lk.textContent='body.fgw *{pointer-events:none!important}body.fgw #fgname{pointer-events:auto!important}body:not(.fgw) #fgname{pointer-events:none!important}';document.head.appendChild(lk);
+var lk=document.createElement('style');lk.textContent='body.fgw *{pointer-events:none!important}body.fgw #fgname{pointer-events:auto!important}body.fgw #fgbye{pointer-events:auto!important}body:not(.fgw) #fgname{pointer-events:none!important}';document.head.appendChild(lk);
 try{document.body.classList.add('fgw')}catch(e){}
 function wipeLocal(){try{if(running){window.__fgA=1;document.getElementById('go').click();window.__fgA=0}
 while(TR.length){var x=TR.pop();if(x.g){try{x.g.disconnect()}catch(e){}}}
@@ -40,7 +40,7 @@ document.body.appendChild(ov);
 var gb=document.createElement('div');gb.textContent='Goodbye';
 gb.style.cssText='display:none;margin-left:14px;vertical-align:middle;cursor:pointer;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;padding:6px;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh3 .12s linear infinite';
 var gsy=document.createElement('style');gsy.textContent='@keyframes fgsh3{0%{transform:translate(0,0)}12%{transform:translate(-.6px,.4px)}25%{transform:translate(.6px,-.5px)}37%{transform:translate(-.4px,-.6px)}50%{transform:translate(.7px,.3px)}62%{transform:translate(-.7px,.5px)}75%{transform:translate(.4px,-.3px)}87%{transform:translate(-.6px,-.2px)}100%{transform:translate(0,0)}}';document.head.appendChild(gsy);
-gb.onclick=function(e){e.stopPropagation();bye()};
+gb.onclick=function(e){e.stopPropagation();bye()};gb.id='fgbye';
 /* v46: the player types a name or a letter; everyone sees who is playing */
 var CS='font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .22s linear infinite';
 var PU='font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#c77dff;opacity:1;font-weight:400;letter-spacing:-.04em;text-shadow:0 0 4px #b44dff,0 0 9px #a020f0,0 0 16px #8a2be2;-webkit-text-stroke:0;animation:fgsh2 .09s linear infinite';
@@ -56,7 +56,7 @@ ni.addEventListener('keydown',function(e){if(e.key==='Enter')tryCont()});ni.addE
 nm.appendChild(ni);nm.appendChild(nt);nm.appendChild(gb);var wt0=document.getElementById('watch');if(wt0&&wt0.parentNode)wt0.parentNode.insertBefore(nm,wt0.nextSibling);else document.body.appendChild(nm);nm.style.whiteSpace='nowrap';nm.style.display='inline-block';
 function bye(){try{try{localStorage.removeItem('fgOpT');localStorage.removeItem('fgName');localStorage.setItem('fgOutT',Date.now())}catch(x){}curName='';role='watch';ov.style.display='none';gb.style.display='none';ni.value='';newSession();pub('cmd','bye');pub('op',JSON.stringify({id:'free',t:Date.now(),released:1}),true);window.__fgIdle=1;lastOpA=0;myAct=0;lastTouch=0;rawState='';opSeen=Date.now();become('watch');rl()}catch(e){}}
 
-setInterval(function(){try{gb.style.display=role==='op'?'inline-block':'none';try{ni.style.display='inline-block';ni.readOnly=(role==='op');ni.style.pointerEvents=(role==='op')?'none':'';ni.placeholder=role==='op'?'your name or letter':(watchName?'type your name + Enter to play':'type name to play');nt.style.display=role==='watch'&&watchName?'inline-block':'none';nt.textContent=' playing: '+watchName;nm.style.display='inline-block'}catch(x){}if(role!=='op'){lastTouch=0;ov.style.display=(Date.now()-cdSeen<2500)?'block':'none';return}
+setInterval(function(){try{gb.style.display=role==='op'?'inline-block':'none';try{var openBox=(role==='watch');ni.style.display=openBox?'inline-block':'none';ni.readOnly=!openBox;ni.style.pointerEvents=openBox?'auto':'none';ni.placeholder='type your name + Enter to play';nt.style.display=(role==='op'||watchName)?'inline-block':'none';nt.textContent=role==='op'?curName:(watchName?'playing: '+watchName:'');nm.style.display='inline-block'}catch(x){}if(role!=='op'){lastTouch=0;ov.style.display=(Date.now()-cdSeen<2500)?'block':'none';return}
 if(!lastTouch)lastTouch=Date.now();try{var rbs=document.querySelectorAll('#tracks .trk .th button'),rnow=false;for(var ri=0;ri<rbs.length;ri++){if(/^Stop/.test(rbs[ri].textContent)){rnow=true;break}}if(rnow)lastTouch=Date.now()}catch(x){}var idle=Date.now()-lastTouch;
 if(idle>=T2){bye();return}
 if(idle>=T1){var cdn=Math.max(0,Math.ceil((T2-idle)/1000));ov.style.display='block';ov.querySelector('#fgcd').textContent=cdn;if(String(cdn)!==lastCd){lastCd=String(cdn);pub('cmd','cd:'+cdn)}}else{ov.style.display='none';lastCd=''}}catch(e){}},300);
@@ -211,7 +211,7 @@ setInterval(hearAuto,500);
 ['touchstart','touchmove','touchend','pointerdown','pointerup','mousedown','click','keydown','wheel','scroll'].forEach(function(ev){window.addEventListener(ev,hearAuto,{capture:true,passive:true})});
 /* ---- v35: a watcher cannot touch the board; only the Take over button gives it control ---- */
 ['click','pointerdown','mousedown','mouseup','touchstart','touchend','keydown','keyup','input','change'].forEach(function(ev){document.addEventListener(ev,function(e){
-if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgname'))return;
+if(role!=='watch'||window.__fgA)return;var t=e.target;if(t&&t.closest&&t.closest('#fgname,#fgbye'))return;
 if(ev==='touchend'||ev==='touchmove'||ev==='touchstart'){if(e.touches&&e.touches.length>=2)return;if(ev==='touchend')return;if(t&&t.closest&&!t.closest('button,input,select,canvas,.kn,.jack,.wk,.bk,label,[data-j],.trk'))return}
 e.stopImmediatePropagation()},true)});
 /* ---- Vocal take box: sits above the drum box on both pages and shows the vocal recording ---- */
