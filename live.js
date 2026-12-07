@@ -35,7 +35,7 @@ ov.innerHTML='<div id="fgcd" style="position:absolute;left:0;right:0;top:50%;mar
 document.body.appendChild(ov);
 /* v45: tiny Goodbye on the board, same look as the countdown (shaky black blurred type). Only the player sees it. */
 var gb=document.createElement('div');gb.textContent='Goodbye';
-gb.style.cssText='display:none;margin-left:14px;vertical-align:middle;cursor:pointer;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;padding:6px;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .22s linear infinite';
+gb.style.cssText='display:none;margin-left:14px;vertical-align:middle;cursor:pointer;font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;padding:6px;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .7s linear infinite';
 gb.onclick=function(e){e.stopPropagation();bye()};
 /* v46: the player types a name or a letter; everyone sees who is playing */
 var CS='font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;line-height:1;color:#000;opacity:.78;font-weight:400;letter-spacing:-.04em;filter:blur(.3px) contrast(1.4);text-shadow:1px .6px 0 rgba(0,0,0,.55),-.8px -.6px 0 rgba(255,255,255,.35),0 0 3px rgba(255,255,255,.55);-webkit-text-stroke:.6px rgba(0,0,0,.6);animation:fgsh .22s linear infinite';
